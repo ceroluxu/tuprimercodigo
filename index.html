@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tu Primer Código — 50 Niveles</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --green: #58cc02; --green-d: #46a302;
+      --blue: #1cb0f6; --blue-d: #1899d6;
+      --orange: #ff9600; --orange-d: #e08200;
+      --red: #ff4b4b; --red-d: #ea2b2b;
+      --gold: #ffc800; --gold-d: #e5a900;
+      --purple: #ce82ff; --purple-d: #a552db;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      color: #182230;
+      overflow-x: hidden;
+    }
+    .font-code { font-family: 'Fira Code', monospace; }
+    .btn-3d {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+      user-select: none;
+    }
+    .btn-3d:active:not(:disabled) { transform: translateY(3px); }
+    .btn-green { background: var(--green); color: #fff; box-shadow: 0 4px 0 var(--green-d); }
+    .btn-green:active:not(:disabled) { box-shadow: 0 1px 0 var(--green-d); }
+    .btn-blue { background: var(--blue); color: #fff; box-shadow: 0 4px 0 var(--blue-d); }
+    .btn-blue:active:not(:disabled) { box-shadow: 0 1px 0 var(--blue-d); }
+    .btn-purple { background: var(--purple); color: #fff; box-shadow: 0 4px 0 var(--purple-d); }
+    .btn-purple:active:not(:disabled) { box-shadow: 0 1px 0 var(--purple-d); }
+    .btn-orange { background: var(--orange); color: #fff; box-shadow: 0 4px 0 var(--orange-d); }
+    .btn-orange:active:not(:disabled) { box-shadow: 0 1px 0 var(--orange-d); }
+    .btn-white { background: #fff; color: #334155; border: 1.5px solid #e2e8f0; box-shadow: 0 3px 0 #e2e8f0; }
+    .btn-white:active:not(:disabled) { box-shadow: 0 1px 0 #e2e8f0; }
+    .nav-tab {
+      transition: all 0.15s ease;
+    }
+    .nav-tab.active {
+      background: #e0f2fe;
+      color: #1899d6;
+      border-color: #1cb0f6;
+      box-shadow: 0 2px 0 #bae6fd;
+    }
+    .path-node {
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .path-node:hover { transform: translateY(-3px) scale(1.04); }
+    .path-node:active { transform: translateY(2px) scale(0.98); }
+    .sub-pill {
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .sub-pill:hover { transform: translateY(-2px); }
+    .flame { animation: flicker 1.4s infinite alternate ease-in-out; display: inline-block; transform-origin: center bottom; }
+    @keyframes flicker { 0% { transform: scale(1) rotate(-3deg); } 100% { transform: scale(1.1) rotate(3deg); } }
+    .pop-in { animation: popIn 0.24s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    @keyframes popIn { 0% { transform: scale(0.92); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    .shake { animation: shake 0.32s ease; }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+    .confetti { position: fixed; top: -16px; z-index: 9999; pointer-events: none; animation: fall linear forwards; }
+    @keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchView('home')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#58cc02] to-[#1cb0f6] flex items-center justify-center text-white font-code font-black text-base shadow-sm">&lt;/&gt;</div>
+        <div class="leading-tight">
+          <div class="font-black text-lg text-slate-900">Tu Primer <span class="text-[#58cc02]">Código</span></div>
+          <div class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">50 Niveles • 250 Subniveles</div>
+        </div>
+      </div>
+
+      <!-- NAVIGATION TABS -->
+      <nav class="flex items-center gap-1.5 order-3 sm:order-2 w-full sm:w-auto justify-center">
+        <button data-tab="home" class="nav-tab active px-3.5 py-1.5 rounded-xl border-2 border-transparent font-extrabold text-sm text-slate-600 hover:bg-slate-100">🏠 Inicio</button>
+        <button data-tab="path" class="nav-tab px-3.5 py-1.5 rounded-xl border-2 border-transparent font-extrabold text-sm text-slate-600 hover:bg-slate-100">🗺️ Ruta</button>
+        <button data-tab="shop" class="nav-tab px-3.5 py-1.5 rounded-xl border-2 border-transparent font-extrabold text-sm text-slate-600 hover:bg-slate-100">🛍️ Vestidor</button>
+      </nav>
+
+      <div class="flex flex-wrap items-center gap-2 order-2 sm:order-3">
+        <span id="statStreak" class="px-3 py-1.5 rounded-full bg-orange-50 border border-orange-200 text-[#e08200] font-black text-sm"><span class="flame">🔥</span> 1</span>
+        <span id="statHearts" class="px-3 py-1.5 rounded-full bg-red-50 border border-red-200 text-[#ea2b2b] font-black text-sm">❤️ 5</span>
+        <span id="statGems" class="px-3 py-1.5 rounded-full bg-sky-50 border border-sky-200 text-[#1899d6] font-black text-sm">💎 120</span>
+        <span id="statXP" class="px-3 py-1.5 rounded-full bg-purple-50 border border-purple-200 text-purple-600 font-black text-sm">⚡ 0 XP</span>
+        <button id="btnStartNow" class="btn-3d btn-green rounded-xl px-4 py-2 font-black text-sm">Aprender ahora</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- VIEW 1: HOME (INICIO) -->
+  <section id="view-home" class="max-w-6xl w-full mx-auto px-4 py-8 space-y-6">
+    <div class="bg-white rounded-3xl border border-slate-200 p-6 md:p-10 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+      <div class="md:col-span-7 space-y-4">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[#46a302] font-extrabold text-xs uppercase tracking-wider">🚀 Aprende jugando</span>
+        <h1 class="text-3xl md:text-5xl font-black text-slate-900 leading-tight">
+          Domina la programación con <span class="text-[#58cc02]">Tu Primer Código</span>
+        </h1>
+        <p class="text-slate-500 font-semibold text-base md:text-lg max-w-xl">
+          50 niveles temáticos y 250 subniveles únicos. Responde preguntas rápidas, escribe código real en el mini-editor y personaliza tu avatar con ropa aesthetic y deportiva.
+        </p>
+        <div class="flex flex-wrap gap-3 pt-2">
+          <button onclick="switchView('path')" class="btn-3d btn-green rounded-2xl px-7 py-3.5 font-black text-base">🗺️ Ir a la Ruta</button>
+          <button onclick="switchView('shop')" class="btn-3d btn-blue rounded-2xl px-6 py-3.5 font-black text-base">🛍️ Tienda y Vestidor</button>
+        </div>
+      </div>
+
+      <div class="md:col-span-5 flex flex-col items-center">
+        <div class="w-56 h-56 rounded-full bg-gradient-to-b from-sky-50 to-emerald-50 border-4 border-white shadow-lg p-3 relative">
+          <div id="homeAvatarMount" class="w-full h-full"></div>
+          <div class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-white border border-slate-200 px-3 py-1 rounded-full shadow-sm font-black text-xs text-slate-700 whitespace-nowrap" id="homeCharLabel">Cyber Coder</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATS CARDS -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-orange-100 flex items-center justify-center text-2xl"><span class="flame">🔥</span></div>
+        <div>
+          <div class="text-xs font-extrabold uppercase text-slate-400">Días de Racha</div>
+          <div id="homeStreak" class="text-2xl font-black text-[#e08200]">1 día</div>
+        </div>
+      </div>
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-100 flex items-center justify-center text-2xl">✅</div>
+        <div>
+          <div class="text-xs font-extrabold uppercase text-slate-400">Subniveles</div>
+          <div id="homeProgress" class="text-2xl font-black text-[#46a302]">0 / 250</div>
+        </div>
+      </div>
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-sky-100 flex items-center justify-center text-2xl">💎</div>
+        <div>
+          <div class="text-xs font-extrabold uppercase text-slate-400">Gemas</div>
+          <div id="homeGems" class="text-2xl font-black text-[#1899d6]">120</div>
+        </div>
+      </div>
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-purple-100 flex items-center justify-center text-2xl">⚡</div>
+        <div>
+          <div class="text-xs font-extrabold uppercase text-slate-400">Experiencia</div>
+          <div id="homeXP" class="text-2xl font-black text-purple-600">0 XP</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WEEKLY STREAK & QUICK ACTIONS -->
+    <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h2 class="font-black text-lg text-slate-800">Racha Semanal</h2>
+        <p class="text-sm font-semibold text-slate-500">Completa al menos 1 subnivel diario para mantener encendida tu llama.</p>
+      </div>
+      <div class="flex items-center gap-2" id="weeklyCalendar"></div>
+      <div class="flex items-center gap-2">
+        <button id="btnRefillHearts" class="btn-3d btn-white rounded-xl px-4 py-2 text-xs font-extrabold">❤️ Recargar Vidas</button>
+        <button id="btnReset" class="btn-3d btn-white rounded-xl px-4 py-2 text-xs font-extrabold text-red-500">🔄 Reiniciar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: LEARNING PATH (RUTA DE APRENDIZAJE) -->
+  <section id="view-path" class="hidden max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+    <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-black text-slate-900">Ruta de Aprendizaje (50 Niveles)</h1>
+        <p class="text-sm font-semibold text-slate-500">Avanza por el camino serpenteante. Cada nodo abre 1 pregunta conceptual + 1 reto de código.</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="text-right">
+          <div class="text-[11px] font-extrabold uppercase text-slate-400">Progreso Total</div>
+          <div id="progressText" class="font-black text-lg text-[#46a302]">0 / 250</div>
+        </div>
+        <div id="progressPct" class="w-14 h-14 rounded-2xl bg-emerald-50 border-2 border-emerald-200 flex items-center justify-center font-black text-lg text-[#46a302]">0%</div>
+      </div>
+    </div>
+
+    <div id="levelsGrid" class="space-y-6"></div>
+  </section>
+
+  <!-- VIEW 3: SHOP & WARDROBE (TIENDA / VESTIDOR) -->
+  <section id="view-shop" class="hidden max-w-6xl w-full mx-auto px-4 py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- LIVE AVATAR PREVIEW -->
+      <aside class="lg:col-span-4 bg-white rounded-3xl border border-slate-200 p-6 shadow-sm text-center lg:sticky lg:top-20 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-black text-lg text-slate-800">Tu Vestidor</h2>
+          <span id="shopGemsLabel" class="px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-xs font-black text-[#1899d6]">120 💎</span>
+        </div>
+
+        <div class="w-56 h-56 mx-auto rounded-full bg-gradient-to-b from-sky-50 to-indigo-50 border-4 border-white shadow-inner p-3">
+          <div id="shopAvatarMount" class="w-full h-full"></div>
+        </div>
+
+        <!-- 3 BASE CHARACTERS -->
+        <div class="text-left space-y-2 pt-2 border-t border-slate-100">
+          <div class="text-xs font-extrabold uppercase text-slate-400">Personaje Base (Chubby)</div>
+          <div id="charSelector" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- TONE / COLOR SELECTOR -->
+        <div class="text-left space-y-2 pt-2 border-t border-slate-100">
+          <div class="text-xs font-extrabold uppercase text-slate-400">Tono / Color</div>
+          <div id="toneSelector" class="flex items-center gap-2 flex-wrap"></div>
+        </div>
+      </aside>
+
+      <!-- COSMETICS CATEGORIES -->
+      <main class="lg:col-span-8 space-y-4">
+        <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm flex flex-wrap gap-2" id="shopCategoryTabs">
+          <button data-cat="all" class="shop-cat-btn btn-3d btn-blue rounded-xl px-4 py-2 text-xs font-black">Todos</button>
+          <button data-cat="aesthetic" class="shop-cat-btn btn-3d btn-white rounded-xl px-4 py-2 text-xs font-black">✨ Ropa Aesthetic</button>
+          <button data-cat="deportiva" class="shop-cat-btn btn-3d btn-white rounded-xl px-4 py-2 text-xs font-black">🏃 Ropa Deportiva</button>
+          <button data-cat="gorras" class="shop-cat-btn btn-3d btn-white rounded-xl px-4 py-2 text-xs font-black">🧢 Gorras / Sombreros</button>
+          <button data-cat="accesorios" class="shop-cat-btn btn-3d btn-white rounded-xl px-4 py-2 text-xs font-black">🎧 Gafas / Accesorios</button>
+        </div>
+
+        <div id="shopGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+      </main>
+    </div>
+  </section>
+
+  <!-- LESSON MODAL (QUIZ + CODE EDITOR) -->
+  <div id="lessonModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl pop-in max-h-[92vh] overflow-y-auto space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div id="lessonBadge" class="text-[11px] font-black uppercase tracking-wider text-[#1899d6]"></div>
+          <h3 id="lessonTitle" class="font-black text-xl text-slate-900 mt-0.5"></h3>
+        </div>
+        <button id="btnCloseModal" class="btn-3d btn-white rounded-xl px-3 py-1.5 text-xs font-black">✕ Cerrar</button>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+        <div class="text-xs font-black uppercase text-slate-400">1. Pregunta conceptual</div>
+        <p id="lessonQuestion" class="font-extrabold text-slate-800"></p>
+        <div id="optionsBox" class="grid gap-2"></div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <div class="text-xs font-black uppercase text-slate-400">2. Escríbelo en código</div>
+          <button id="btnHint" class="text-xs font-extrabold text-[#1899d6] hover:underline">Ver pista 💡</button>
+        </div>
+        <div id="hintBox" class="hidden bg-amber-50 border border-amber-200 text-amber-800 rounded-xl px-3 py-2 text-xs font-bold"></div>
+        <textarea id="codeInput" spellcheck="false" placeholder="Escribe tu código aquí..." class="font-code w-full min-h-[110px] rounded-2xl bg-slate-900 text-slate-100 p-4 text-sm border-2 border-slate-700 focus:border-[#1cb0f6] focus:outline-none"></textarea>
+      </div>
+
+      <div id="feedback" class="min-h-[20px]"></div>
+
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="btnCheck" class="btn-3d btn-green rounded-2xl px-6 py-3 font-black text-sm">Comprobar respuesta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] bg-slate-900 text-white px-5 py-2.5 rounded-2xl font-extrabold text-sm shadow-lg"></div>
+
+  <script>
+    // ==================== 50 DISTINCT LEVELS (250 UNIQUE SUBLEVELS) ====================
+    const LEVELS = [
+      {
+        title: "Base 🧱",
+        subs: [
+          { name: "DOCTYPE", q: "¿Qué declara el tipo de documento HTML5?", opts: ["<!DOCTYPE html>", "<meta html>", "<head html>"], ans: 0, code: "<!DOCTYPE html>", hint: "Empieza con <!DOCTYPE html>" },
+          { name: "html y head", q: "¿Dónde van los metadatos y el título?", opts: ["<head>", "<footer>", "<aside>"], ans: 0, code: "<head><title>Inicio</title></head>", hint: "Usa <head> y dentro <title>Inicio</title>." },
+          { name: "body", q: "¿Qué etiqueta envuelve el contenido visible?", opts: ["<body>", "<script>", "<nav>"], ans: 0, code: "<body>Hola</body>", hint: "Envuelve el texto en <body>Hola</body>." },
+          { name: "h1 y p", q: "¿Cómo escribes un título principal y un párrafo?", opts: ["<h1> y <p>", "<header> y <span>", "<b> y <i>"], ans: 0, code: "<h1>Título</h1>\n<p>Texto</p>", hint: "Combina <h1>Título</h1> y <p>Texto</p>." },
+          { name: "Anidación", q: "¿Qué etiqueta resalta texto con importancia?", opts: ["<strong>", "<hr>", "<link>"], ans: 0, code: "<p><strong>Importante</strong></p>", hint: "Anida <strong> dentro de <p>." }
+        ]
+      },
+      {
+        title: "Estructura 📄",
+        subs: [
+          { name: "header", q: "¿Qué etiqueta representa la cabecera?", opts: ["<header>", "<section>", "<small>"], ans: 0, code: "<header><h1>Mi Web</h1></header>", hint: "Usa <header> con un <h1>." },
+          { name: "nav", q: "¿Dónde se agrupa la navegación principal?", opts: ["<nav>", "<mark>", "<data>"], ans: 0, code: "<nav><a href=\"#\">Inicio</a></nav>", hint: "Pon un <a> dentro de <nav>." },
+          { name: "main", q: "¿Qué etiqueta marca el contenido central?", opts: ["<main>", "<meta>", "<base>"], ans: 0, code: "<main><article>Nota</article></main>", hint: "Usa <main> con <article>." },
+          { name: "section", q: "¿Cómo divides bloques temáticos?", opts: ["<section>", "<wbr>", "<bdi>"], ans: 0, code: "<section><h2>Servicios</h2></section>", hint: "Usa <section> y <h2>." },
+          { name: "footer", q: "¿Dónde va el pie de página?", opts: ["<footer>", "<summary>", "<dl>"], ans: 0, code: "<footer>© 2026</footer>", hint: "Usa <footer>© 2026</footer>." }
+        ]
+      },
+      {
+        title: "Enlaces 🔗",
+        subs: [
+          { name: "href", q: "¿Qué atributo define el destino de un enlace?", opts: ["href", "src", "alt"], ans: 0, code: "<a href=\"https://example.com\">Ir</a>", hint: "Usa <a href=\"https://example.com\">Ir</a>." },
+          { name: "Nueva pestaña", q: "¿Qué abre el enlace en otra pestaña?", opts: ["target=\"_blank\"", "rel=\"dns\"", "type=\"tab\""], ans: 0, code: "<a href=\"#\" target=\"_blank\">Abrir</a>", hint: "Agrega target=\"_blank\"." },
+          { name: "Anclas", q: "¿Cómo enlazas a un id en la misma página?", opts: ["href=\"#contacto\"", "href=\"?contacto\"", "href=\"/contacto\""], ans: 0, code: "<a href=\"#contacto\">Contacto</a>", hint: "Usa el prefijo #." },
+          { name: "Correo", q: "¿Qué esquema abre el correo?", opts: ["mailto:", "tel:", "sms:"], ans: 0, code: "<a href=\"mailto:hola@correo.com\">Mail</a>", hint: "Usa mailto:." },
+          { name: "Seguridad", q: "¿Qué rel acompaña a _blank?", opts: ["noopener noreferrer", "preload", "canonical"], ans: 0, code: "<a href=\"#\" target=\"_blank\" rel=\"noopener noreferrer\">Web</a>", hint: "Añade rel=\"noopener noreferrer\"." }
+        ]
+      },
+      {
+        title: "Imágenes 🖼️",
+        subs: [
+          { name: "img y alt", q: "¿Qué atributo describe la imagen por accesibilidad?", opts: ["alt", "title", "name"], ans: 0, code: "<img src=\"logo.png\" alt=\"Logo\">", hint: "Incluye src y alt." },
+          { name: "figure", q: "¿Qué etiqueta agrupa imagen y pie?", opts: ["<figure>", "<fieldset>", "<frame>"], ans: 0, code: "<figure><img src=\"a.jpg\" alt=\"A\"><figcaption>Pie</figcaption></figure>", hint: "Usa <figure> y <figcaption>." },
+          { name: "Carga diferida", q: "¿Qué retrasa imágenes fuera de pantalla?", opts: ["loading=\"lazy\"", "defer=\"true\"", "async=\"img\""], ans: 0, code: "<img src=\"foto.jpg\" alt=\"Foto\" loading=\"lazy\">", hint: "Usa loading=\"lazy\"." },
+          { name: "Dimensiones", q: "¿Cómo reservas espacio sin salto de layout?", opts: ["width y height", "size y zoom", "scale"], ans: 0, code: "<img src=\"hero.png\" alt=\"Hero\" width=\"600\" height=\"300\">", hint: "Define width y height." },
+          { name: "picture", q: "¿Qué elemento permite fuentes alternativas?", opts: ["<picture>", "<canvas>", "<svg>"], ans: 0, code: "<picture><source srcset=\"img.webp\" type=\"image/webp\"><img src=\"img.jpg\" alt=\"Img\"></picture>", hint: "Combina <picture>, <source> e <img>." }
+        ]
+      },
+      {
+        title: "CSS Color 🎨",
+        subs: [
+          { name: "color", q: "¿Qué propiedad cambia el color del texto?", opts: ["color", "tint", "font-color"], ans: 0, code: "p { color: #182230; }", hint: "Usa p { color: #182230; }" },
+          { name: "background-color", q: "¿Qué propiedad cambia el color de fondo?", opts: ["background-color", "bg-fill", "surface"], ans: 0, code: "body { background-color: #f7f9fc; }", hint: "Usa background-color." },
+          { name: "linear-gradient()", q: "¿Qué función crea un degradado lineal?", opts: ["linear-gradient()", "gradient-box()", "mix-color()"], ans: 0, code: ".hero { background: linear-gradient(90deg, #58cc02, #1cb0f6); }", hint: "Usa linear-gradient(90deg, #58cc02, #1cb0f6)." },
+          { name: "rgba()", q: "¿Qué canal de rgba() controla la transparencia?", opts: ["alpha (último número)", "red", "hue"], ans: 0, code: ".badge { background: rgba(0, 0, 0, 0.4); }", hint: "Usa rgba(0, 0, 0, 0.4)." },
+          { name: ":root variables", q: "¿Cómo declaras una variable CSS global?", opts: [":root { --primario: #58cc02; }", "$primario: #58cc02;", "var(--primario)"], ans: 0, code: ":root { --primario: #58cc02; }", hint: "Declara --primario dentro de :root { }." }
+        ]
+      },
+      {
+        title: "CSS Fondo 🌄",
+        subs: [
+          { name: "background-image", q: "¿Qué propiedad coloca una imagen de fondo en CSS?", opts: ["background-image", "img-bg", "src-background"], ans: 0, code: ".banner { background-image: url(\"fondo.jpg\"); }", hint: "Usa background-image: url(\"fondo.jpg\");" },
+          { name: "background-size: cover", q: "¿Qué valor hace que la imagen cubra todo el contenedor?", opts: ["cover", "auto", "inline"], ans: 0, code: ".banner { background-size: cover; }", hint: "Escribe: .banner { background-size: cover; }" },
+          { name: "background-repeat", q: "¿Cómo evitas que la imagen de fondo se repita?", opts: ["no-repeat", "stop-tile", "once"], ans: 0, code: ".banner { background-repeat: no-repeat; }", hint: "Usa background-repeat: no-repeat;" },
+          { name: "background-position", q: "¿Cómo centras una imagen de fondo?", opts: ["center", "middle", "align-mid"], ans: 0, code: ".banner { background-position: center; }", hint: "Usa background-position: center;" },
+          { name: "background-attachment", q: "¿Qué valor fija el fondo al hacer scroll (efecto parallax)?", opts: ["fixed", "sticky", "static"], ans: 0, code: ".banner { background-attachment: fixed; }", hint: "Usa background-attachment: fixed;" }
+        ]
+      },
+      {
+        title: "Tipografía ✍️",
+        subs: [
+          { name: "font-family", q: "¿Qué propiedad define la fuente tipográfica?", opts: ["font-family", "text-font", "typeface"], ans: 0, code: "body { font-family: sans-serif; }", hint: "Usa font-family: sans-serif;" },
+          { name: "font-size", q: "¿Qué propiedad controla el tamaño de la letra?", opts: ["font-size", "text-scale", "letter-size"], ans: 0, code: "h1 { font-size: 2rem; }", hint: "Usa font-size: 2rem;" },
+          { name: "font-weight", q: "¿Qué propiedad controla el grosor (negrita)?", opts: ["font-weight", "font-bold", "stroke-width"], ans: 0, code: "strong { font-weight: 700; }", hint: "Usa font-weight: 700;" },
+          { name: "line-height", q: "¿Qué propiedad ajusta el interlineado?", opts: ["line-height", "row-gap", "text-height"], ans: 0, code: "p { line-height: 1.6; }", hint: "Usa line-height: 1.6;" },
+          { name: "letter-spacing", q: "¿Qué propiedad separa los caracteres entre sí?", opts: ["letter-spacing", "word-gap", "char-pad"], ans: 0, code: ".caps { letter-spacing: 0.08em; }", hint: "Usa letter-spacing: 0.08em;" }
+        ]
+      },
+      {
+        title: "Box Model 📦",
+        subs: [
+          { name: "width", q: "¿Qué propiedad define el ancho de una caja?", opts: ["width", "size-x", "length"], ans: 0, code: ".card { width: 100%; }", hint: "Usa width: 100%;" },
+          { name: "padding", q: "¿Qué propiedad agrega espacio interno?", opts: ["padding", "margin", "gap"], ans: 0, code: ".card { padding: 16px; }", hint: "Usa padding: 16px;" },
+          { name: "border", q: "¿Cómo dibujas un borde sólido de 1px?", opts: ["border: 1px solid #ccc;", "outline-box: 1px;", "stroke: 1px;"], ans: 0, code: ".card { border: 1px solid #ccc; }", hint: "Usa border: 1px solid #ccc;" },
+          { name: "margin", q: "¿Qué propiedad agrega espacio externo entre cajas?", opts: ["margin", "padding", "inset"], ans: 0, code: ".card { margin: 12px auto; }", hint: "Usa margin: 12px auto;" },
+          { name: "box-sizing", q: "¿Qué regla incluye padding y border dentro del width?", opts: ["border-box", "content-box", "auto-box"], ans: 0, code: "* { box-sizing: border-box; }", hint: "Usa box-sizing: border-box;" }
+        ]
+      },
+      {
+        title: "Flexbox 📐",
+        subs: [
+          { name: "display: flex", q: "¿Cómo activas el modelo Flexbox en un contenedor?", opts: ["display: flex;", "layout: flex;", "position: flex;"], ans: 0, code: ".row { display: flex; }", hint: "Usa display: flex;" },
+          { name: "justify-content", q: "¿Cómo centras hijos en el eje principal?", opts: ["justify-content: center;", "align-self: center;", "text-align: center;"], ans: 0, code: ".row { justify-content: center; }", hint: "Usa justify-content: center;" },
+          { name: "align-items", q: "¿Cómo centras hijos en el eje cruzado (vertical en fila)?", opts: ["align-items: center;", "justify-items: center;", "float: center;"], ans: 0, code: ".row { align-items: center; }", hint: "Usa align-items: center;" },
+          { name: "gap", q: "¿Qué propiedad separa elementos flex sin usar margin?", opts: ["gap", "space", "margin-between"], ans: 0, code: ".row { gap: 12px; }", hint: "Usa gap: 12px;" },
+          { name: "flex-wrap", q: "¿Qué permite que los ítems salten a la siguiente línea?", opts: ["flex-wrap: wrap;", "flex-flow: cut;", "overflow: wrap;"], ans: 0, code: ".row { flex-wrap: wrap; }", hint: "Usa flex-wrap: wrap;" }
+        ]
+      },
+      {
+        title: "CSS Grid 🧮",
+        subs: [
+          { name: "display: grid", q: "¿Cómo activas CSS Grid en un contenedor?", opts: ["display: grid;", "grid: on;", "layout: grid;"], ans: 0, code: ".grid { display: grid; }", hint: "Usa display: grid;" },
+          { name: "grid-template-columns", q: "¿Cómo creas 3 columnas iguales en Grid?", opts: ["repeat(3, 1fr)", "3-cols(auto)", "columns: 3px"], ans: 0, code: ".grid { grid-template-columns: repeat(3, 1fr); }", hint: "Usa repeat(3, 1fr)." },
+          { name: "gap en Grid", q: "¿Qué propiedad define espacio entre filas y columnas?", opts: ["gap", "cell-pad", "border-gap"], ans: 0, code: ".grid { gap: 16px; }", hint: "Usa gap: 16px;" },
+          { name: "grid-column", q: "¿Cómo haces que un ítem ocupe 2 columnas?", opts: ["grid-column: span 2;", "col-size: 2;", "width: 2col;"], ans: 0, code: ".wide { grid-column: span 2; }", hint: "Usa grid-column: span 2;" },
+          { name: "place-items", q: "¿Qué atajo centra horizontal y verticalmente en Grid?", opts: ["place-items: center;", "center-all: true;", "align-grid: mid;"], ans: 0, code: ".grid { place-items: center; }", hint: "Usa place-items: center;" }
+        ]
+      },
+      {
+        title: "Posición 📍",
+        subs: [
+          { name: "relative", q: "¿Qué posición sirve como referencia para hijos absolute?", opts: ["position: relative;", "position: static;", "position: flow;"], ans: 0, code: ".box { position: relative; }", hint: "Usa position: relative;" },
+          { name: "absolute", q: "¿Qué posición saca el elemento del flujo normal?", opts: ["position: absolute;", "position: inline;", "position: auto;"], ans: 0, code: ".badge { position: absolute; top: 0; right: 0; }", hint: "Usa position: absolute; top: 0; right: 0;" },
+          { name: "sticky", q: "¿Qué posición fija un header al llegar al borde superior?", opts: ["position: sticky;", "position: block;", "position: float;"], ans: 0, code: "header { position: sticky; top: 0; }", hint: "Usa position: sticky; top: 0;" },
+          { name: "z-index", q: "¿Qué propiedad decide qué elemento se dibuja encima?", opts: ["z-index", "layer-order", "depth"], ans: 0, code: ".modal { z-index: 50; }", hint: "Usa z-index: 50;" },
+          { name: "inset: 0", q: "¿Qué atajo aplica top, right, bottom y left en 0?", opts: ["inset: 0;", "all-sides: 0;", "stretch: 100%;"], ans: 0, code: ".overlay { position: fixed; inset: 0; }", hint: "Usa position: fixed; inset: 0;" }
+        ]
+      },
+      {
+        title: "Responsive 📱",
+        subs: [
+          { name: "@media", q: "¿Qué regla CSS aplica estilos según el ancho de pantalla?", opts: ["@media", "@screen", "@resize"], ans: 0, code: "@media (max-width: 768px) { .nav { display: none; } }", hint: "Usa @media (max-width: 768px) { ... }" },
+          { name: "clamp()", q: "¿Qué función CSS define un tamaño mínimo, ideal y máximo?", opts: ["clamp()", "range()", "limit()"], ans: 0, code: "h1 { font-size: clamp(1.5rem, 4vw, 3rem); }", hint: "Usa clamp(1.5rem, 4vw, 3rem)." },
+          { name: "min-width", q: "¿Qué enfoque mobile-first usa @media con min-width?", opts: ["Estilos base móvil y mejoras hacia desktop", "Solo escritorio", "Sin CSS"], ans: 0, code: "@media (min-width: 640px) { .grid { display: grid; } }", hint: "Usa @media (min-width: 640px)." },
+          { name: "aspect-ratio", q: "¿Cómo mantienes proporción 16/9 en un contenedor?", opts: ["aspect-ratio: 16 / 9;", "ratio: 16x9;", "height: 16-9;"], ans: 0, code: ".video { aspect-ratio: 16 / 9; }", hint: "Usa aspect-ratio: 16 / 9;" },
+          { name: "100dvh", q: "¿Qué unidad evita problemas con barras móviles en viewport?", opts: ["100dvh", "100px", "100em"], ans: 0, code: ".hero { min-height: 100dvh; }", hint: "Usa min-height: 100dvh;" }
+        ]
+      },
+      {
+        title: "Animaciones ✨",
+        subs: [
+          { name: "transition", q: "¿Qué propiedad suaviza el cambio de estilo en hover?", opts: ["transition", "smooth", "tween"], ans: 0, code: ".btn { transition: transform 0.2s ease; }", hint: "Usa transition: transform 0.2s ease;" },
+          { name: "@keyframes", q: "¿Qué regla define los pasos de una animación CSS?", opts: ["@keyframes", "@animate", "@frames"], ans: 0, code: "@keyframes fade { from { opacity: 0; } to { opacity: 1; } }", hint: "Define @keyframes fade { from { opacity: 0; } to { opacity: 1; } }" },
+          { name: "transform: scale()", q: "¿Cómo agrandas ligeramente un botón al pasar el mouse?", opts: ["transform: scale(1.05);", "size: 105%;", "zoom-x: 1.05;"], ans: 0, code: ".btn:hover { transform: scale(1.05); }", hint: "Usa transform: scale(1.05);" },
+          { name: "animation-duration", q: "¿Qué propiedad indica cuánto dura una animación?", opts: ["animation-duration", "play-time", "duration-ms"], ans: 0, code: ".spin { animation-duration: 1s; }", hint: "Usa animation-duration: 1s;" },
+          { name: "cubic-bezier", q: "¿Qué función crea una curva de aceleración personalizada?", opts: ["cubic-bezier()", "ease-curve()", "bezier-path()"], ans: 0, code: ".pop { transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }", hint: "Usa cubic-bezier(0.2, 0.8, 0.2, 1)." }
+        ]
+      },
+      {
+        title: "Formularios 📝",
+        subs: [
+          { name: "form", q: "¿Qué etiqueta agrupa los campos de un formulario?", opts: ["<form>", "<input-group>", "<send>"], ans: 0, code: "<form action=\"/enviar\" method=\"POST\"></form>", hint: "Usa <form action=\"/enviar\" method=\"POST\"></form>." },
+          { name: "input email", q: "¿Qué tipo de input valida formato de correo?", opts: ["type=\"email\"", "type=\"mail\"", "type=\"at\""], ans: 0, code: "<input type=\"email\" required>", hint: "Usa <input type=\"email\" required>." },
+          { name: "label", q: "¿Qué atributo vincula <label> con el id de un input?", opts: ["for", "name", "target"], ans: 0, code: "<label for=\"correo\">Correo</label>", hint: "Usa <label for=\"correo\">Correo</label>." },
+          { name: "select", q: "¿Qué etiqueta crea un menú desplegable?", opts: ["<select>", "<dropdown>", "<list>"], ans: 0, code: "<select><option value=\"es\">ES</option></select>", hint: "Usa <select> con <option>." },
+          { name: "button submit", q: "¿Qué botón envía el formulario?", opts: ["<button type=\"submit\">", "<button type=\"send\">", "<a type=\"submit\">"], ans: 0, code: "<button type=\"submit\">Enviar</button>", hint: "Usa <button type=\"submit\">Enviar</button>." }
+        ]
+      },
+      {
+        title: "Tablas 📊",
+        subs: [
+          { name: "table", q: "¿Qué etiqueta inicia una tabla HTML?", opts: ["<table>", "<grid>", "<sheet>"], ans: 0, code: "<table></table>", hint: "Escribe: <table></table>" },
+          { name: "thead", q: "¿Dónde van las filas de encabezado de columna?", opts: ["<thead>", "<tcap>", "<ttop>"], ans: 0, code: "<thead><tr><th>Nombre</th></tr></thead>", hint: "Usa <thead><tr><th>Nombre</th></tr></thead>." },
+          { name: "tbody", q: "¿Qué etiqueta agrupa el cuerpo principal de datos?", opts: ["<tbody>", "<tdata>", "<tlist>"], ans: 0, code: "<tbody><tr><td>Ana</td></tr></tbody>", hint: "Usa <tbody><tr><td>Ana</td></tr></tbody>." },
+          { name: "tr", q: "¿Qué etiqueta representa una fila?", opts: ["<tr>", "<row>", "<td>"], ans: 0, code: "<tr><td>A</td><td>B</td></tr>", hint: "Usa <tr> con dos <td>." },
+          { name: "th y td", q: "¿Cuál se usa para celda de encabezado?", opts: ["<th>", "<td>", "<tc>"], ans: 0, code: "<tr><th>Curso</th><td>CSS</td></tr>", hint: "Combina <th>Curso</th> y <td>CSS</td>." }
+        ]
+      },
+      {
+        title: "Listas 📋",
+        subs: [
+          { name: "ul", q: "¿Qué etiqueta crea una lista desordenada con viñetas?", opts: ["<ul>", "<ol>", "<dl>"], ans: 0, code: "<ul><li>Uno</li></ul>", hint: "Usa <ul><li>Uno</li></ul>." },
+          { name: "ol", q: "¿Qué etiqueta crea una lista numerada?", opts: ["<ol>", "<ul>", "<num>"], ans: 0, code: "<ol><li>Primero</li></ol>", hint: "Usa <ol><li>Primero</li></ol>." },
+          { name: "li", q: "¿Qué etiqueta define cada ítem en ul/ol?", opts: ["<li>", "<item>", "<el>"], ans: 0, code: "<li>HTML</li>", hint: "Escribe: <li>HTML</li>" },
+          { name: "dl", q: "¿Qué etiqueta crea una lista de definiciones?", opts: ["<dl>", "<def>", "<info>"], ans: 0, code: "<dl><dt>API</dt><dd>Interfaz</dd></dl>", hint: "Usa <dl> con <dt> y <dd>." },
+          { name: "Lista anidada", q: "¿Dónde se coloca una sublista dentro de otra?", opts: ["Dentro de un <li>", "Fuera de <ul>", "Dentro de <head>"], ans: 0, code: "<li>Web<ul><li>CSS</li></ul></li>", hint: "Anida <ul> dentro de <li>." }
+        ]
+      },
+      {
+        title: "JS Base ⚡",
+        subs: [
+          { name: "const", q: "¿Qué palabra declara una constante que no se reasigna?", opts: ["const", "var", "static"], ans: 0, code: "const nombre = \"Ana\";", hint: "Usa const nombre = \"Ana\";" },
+          { name: "let", q: "¿Qué palabra declara una variable mutable de bloque?", opts: ["let", "const", "def"], ans: 0, code: "let puntos = 0;", hint: "Usa let puntos = 0;" },
+          { name: "typeof", q: "¿Cómo consultas el tipo de dato de un valor?", opts: ["typeof", "type()", "kindof"], ans: 0, code: "typeof 42;", hint: "Escribe: typeof 42;" },
+          { name: "Template literals", q: "¿Qué comillas permiten interpolar ${variables}?", opts: ["Backticks ` `", "Simples ' '", "Dobles \" \""], ans: 0, code: "`Hola ${nombre}`", hint: "Usa backticks: `Hola ${nombre}`" },
+          { name: "console.log()", q: "¿Cómo imprimes un valor en la consola?", opts: ["console.log()", "print()", "echo()"], ans: 0, code: "console.log(\"Listo\");", hint: "Escribe: console.log(\"Listo\");" }
+        ]
+      },
+      {
+        title: "Condicionales 🔀",
+        subs: [
+          { name: "if / else", q: "¿Cómo ejecutas código solo si una condición es cierta?", opts: ["if (cond) { }", "when (cond) { }", "check (cond) { }"], ans: 0, code: "if (ok) { console.log(\"Sí\"); } else { console.log(\"No\"); }", hint: "Usa if (ok) { ... } else { ... }" },
+          { name: "else if", q: "¿Cómo evalúas una segunda condición encadenada?", opts: ["else if", "or if", "elif"], ans: 0, code: "if (n > 10) {} else if (n > 5) {}", hint: "Usa else if (n > 5) {}" },
+          { name: "Ternario ? :", q: "¿Cómo escribes un if/else en una sola línea?", opts: ["cond ? a : b", "cond -> a | b", "if cond then a"], ans: 0, code: "const msg = ok ? \"Sí\" : \"No\";", hint: "Usa ok ? \"Sí\" : \"No\";" },
+          { name: "switch", q: "¿Qué estructura compara un valor contra varios case?", opts: ["switch", "match-all", "select"], ans: 0, code: "switch (rol) { case \"admin\": break; }", hint: "Usa switch (rol) { case \"admin\": break; }" },
+          { name: "&& y ||", q: "¿Cuál operador lógico exige que AMBAS condiciones sean true?", opts: ["&&", "||", "!"], ans: 0, code: "if (a && b) {}", hint: "Usa if (a && b) {}" }
+        ]
+      },
+      {
+        title: "Bucles 🔁",
+        subs: [
+          { name: "for", q: "¿Qué bucle repite con índice inicial, condición e incremento?", opts: ["for", "repeat", "each"], ans: 0, code: "for (let i = 0; i < 3; i++) {}", hint: "Usa for (let i = 0; i < 3; i++) {}" },
+          { name: "while", q: "¿Qué bucle corre mientras la condición sea verdadera?", opts: ["while", "until", "loop"], ans: 0, code: "while (activo) { break; }", hint: "Usa while (activo) { break; }" },
+          { name: "for...of", q: "¿Cómo recorres los valores de un array fácilmente?", opts: ["for (const x of arr)", "for (x in range)", "foreach x"], ans: 0, code: "for (const x of arr) { console.log(x); }", hint: "Usa for (const x of arr) { ... }" },
+          { name: "break", q: "¿Qué palabra detiene un bucle inmediatamente?", opts: ["break", "stop", "exit"], ans: 0, code: "if (encontrado) break;", hint: "Usa break;" },
+          { name: "continue", q: "¿Qué palabra salta solo la iteración actual?", opts: ["continue", "skip", "next"], ans: 0, code: "if (i === 2) continue;", hint: "Usa continue;" }
+        ]
+      },
+      {
+        title: "Funciones 🧩",
+        subs: [
+          { name: "function", q: "¿Cómo declaras una función clásica en JS?", opts: ["function saludar() {}", "def saludar():", "fn saludar()"], ans: 0, code: "function saludar() { return \"Hola\"; }", hint: "Usa function saludar() { return \"Hola\"; }" },
+          { name: "return", q: "¿Qué palabra devuelve un resultado desde la función?", opts: ["return", "output", "give"], ans: 0, code: "function doble(n) { return n * 2; }", hint: "Usa return n * 2;" },
+          { name: "Parámetros", q: "¿Cómo asignas un valor por defecto a un parámetro?", opts: ["(a = 1)", "(a: 1)", "(a default 1)"], ans: 0, code: "function sumar(a = 0, b = 0) { return a + b; }", hint: "Usa a = 0, b = 0." },
+          { name: "Arrow () => {}", q: "¿Cómo escribes una función flecha corta?", opts: ["const f = x => x * 2;", "const f = x -> x * 2;", "let f => (x)"], ans: 0, code: "const doble = n => n * 2;", hint: "Usa const doble = n => n * 2;" },
+          { name: "Scope", q: "¿Dónde es visible una variable declarada con let dentro de {}?", opts: ["Solo dentro de ese bloque {}", "En toda la web", "En el servidor"], ans: 0, code: "{ const interno = true; }", hint: "Declara const interno = true; dentro de { }." }
+        ]
+      },
+      {
+        title: "Arrays 📚",
+        subs: [
+          { name: "push()", q: "¿Qué método agrega un elemento al final del array?", opts: ["push()", "append()", "addEnd()"], ans: 0, code: "lista.push(\"nuevo\");", hint: "Usa lista.push(\"nuevo\");" },
+          { name: "map()", q: "¿Qué método transforma cada elemento y devuelve un nuevo array?", opts: ["map()", "forEach()", "slice()"], ans: 0, code: "nums.map(n => n * 2);", hint: "Usa nums.map(n => n * 2);" },
+          { name: "filter()", q: "¿Qué método conserva solo los ítems que cumplen una condición?", opts: ["filter()", "find()", "pop()"], ans: 0, code: "nums.filter(n => n > 5);", hint: "Usa nums.filter(n => n > 5);" },
+          { name: "find()", q: "¿Qué método devuelve el PRIMER elemento que coincide?", opts: ["find()", "filter()", "some()"], ans: 0, code: "users.find(u => u.id === 1);", hint: "Usa users.find(u => u.id === 1);" },
+          { name: "reduce()", q: "¿Qué método acumula todos los valores en uno solo?", opts: ["reduce()", "join()", "concat()"], ans: 0, code: "nums.reduce((acc, n) => acc + n, 0);", hint: "Usa nums.reduce((acc, n) => acc + n, 0);" }
+        ]
+      },
+      {
+        title: "Objetos 🧱",
+        subs: [
+          { name: "clave: valor", q: "¿Cómo defines una propiedad en un objeto literal?", opts: ["{ nombre: \"Ana\" }", "[ nombre = \"Ana\" ]", "( nombre => \"Ana\" )"], ans: 0, code: "const user = { nombre: \"Ana\" };", hint: "Usa { nombre: \"Ana\" }." },
+          { name: "Dot notation", q: "¿Cómo lees la propiedad nombre de user?", opts: ["user.nombre", "user->nombre", "user::nombre"], ans: 0, code: "user.nombre;", hint: "Escribe: user.nombre;" },
+          { name: "Destructuring", q: "¿Cómo extraes nombre en una variable directamente?", opts: ["const { nombre } = user;", "const [nombre] = user;", "extract nombre from user;"], ans: 0, code: "const { nombre } = user;", hint: "Usa const { nombre } = user;" },
+          { name: "Spread {...}", q: "¿Cómo clonas un objeto agregando una propiedad?", opts: ["{ ...user, activo: true }", "copy(user, activo)", "user + { activo: true }"], ans: 0, code: "const copia = { ...user, activo: true };", hint: "Usa { ...user, activo: true }." },
+          { name: "Object.keys()", q: "¿Qué devuelve Object.keys(obj)?", opts: ["Un array con las claves", "El tamaño en bytes", "Solo los valores"], ans: 0, code: "Object.keys(user);", hint: "Escribe: Object.keys(user);" }
+        ]
+      },
+      {
+        title: "DOM 🎯",
+        subs: [
+          { name: "querySelector()", q: "¿Cómo seleccionas el primer elemento con clase .btn?", opts: ["document.querySelector(\".btn\")", "document.find(\".btn\")", "get(\".btn\")"], ans: 0, code: "const btn = document.querySelector(\".btn\");", hint: "Usa document.querySelector(\".btn\")." },
+          { name: "textContent", q: "¿Qué propiedad cambia el texto de forma segura (sin parsear HTML)?", opts: ["textContent", "innerHTML", "nodeType"], ans: 0, code: "el.textContent = \"Guardado\";", hint: "Usa el.textContent = \"Guardado\";" },
+          { name: "classList.add()", q: "¿Cómo agregas la clase CSS \"activo\" desde JS?", opts: ["el.classList.add(\"activo\")", "el.class += \"activo\"", "el.style.add(\"activo\")"], ans: 0, code: "el.classList.add(\"activo\");", hint: "Usa el.classList.add(\"activo\");" },
+          { name: "createElement()", q: "¿Cómo creas un nuevo nodo <div> en memoria?", opts: ["document.createElement(\"div\")", "new Div()", "document.add(\"div\")"], ans: 0, code: "const div = document.createElement(\"div\");", hint: "Usa document.createElement(\"div\");" },
+          { name: "appendChild()", q: "¿Cómo insertas un nodo hijo dentro de padre?", opts: ["padre.appendChild(hijo)", "padre.push(hijo)", "padre.put(hijo)"], ans: 0, code: "padre.appendChild(hijo);", hint: "Escribe: padre.appendChild(hijo);" }
+        ]
+      },
+      {
+        title: "Eventos 🖱️",
+        subs: [
+          { name: "addEventListener", q: "¿Cómo escuchas un clic en un botón?", opts: ["btn.addEventListener(\"click\", fn)", "btn.listenClick(fn)", "btn.on(\"tap\", fn)"], ans: 0, code: "btn.addEventListener(\"click\", () => {});", hint: "Usa btn.addEventListener(\"click\", () => {});" },
+          { name: "preventDefault()", q: "¿Cómo evitas que un form recargue la página?", opts: ["e.preventDefault()", "e.stopReload()", "return false"], ans: 0, code: "e.preventDefault();", hint: "Escribe: e.preventDefault();" },
+          { name: "Evento input", q: "¿Qué evento se dispara con cada tecla en un input?", opts: ["input", "submit", "load"], ans: 0, code: "inp.addEventListener(\"input\", e => console.log(e.target.value));", hint: "Escucha el evento \"input\"." },
+          { name: "keydown", q: "¿Cómo detectas cuando presionan la tecla Enter?", opts: ["e.key === \"Enter\"", "e.code === 13", "e.name === \"OK\""], ans: 0, code: "if (e.key === \"Enter\") enviar();", hint: "Usa if (e.key === \"Enter\") enviar();" },
+          { name: "Delegación", q: "¿Qué propiedad del evento indica el elemento real clicado?", opts: ["e.target", "e.root", "e.sender"], ans: 0, code: "if (e.target.matches(\"button\")) {}", hint: "Usa e.target.matches(\"button\")." }
+        ]
+      },
+      {
+        title: "Storage 💾",
+        subs: [
+          { name: "setItem()", q: "¿Cómo guardas un dato en localStorage?", opts: ["localStorage.setItem(\"k\", \"v\")", "localStorage.save(\"k\", \"v\")", "localStorage.put(\"k\", \"v\")"], ans: 0, code: "localStorage.setItem(\"tema\", \"oscuro\");", hint: "Usa localStorage.setItem(\"tema\", \"oscuro\");" },
+          { name: "getItem()", q: "¿Cómo lees un dato guardado en localStorage?", opts: ["localStorage.getItem(\"tema\")", "localStorage.read(\"tema\")", "localStorage.load(\"tema\")"], ans: 0, code: "const tema = localStorage.getItem(\"tema\");", hint: "Usa localStorage.getItem(\"tema\");" },
+          { name: "JSON.stringify()", q: "¿Cómo conviertes un objeto a texto antes de guardarlo?", opts: ["JSON.stringify(obj)", "JSON.toText(obj)", "obj.pack()"], ans: 0, code: "JSON.stringify(estado);", hint: "Escribe: JSON.stringify(estado);" },
+          { name: "JSON.parse()", q: "¿Cómo reconstruyes un objeto desde texto JSON?", opts: ["JSON.parse(raw)", "JSON.load(raw)", "JSON.object(raw)"], ans: 0, code: "JSON.parse(raw);", hint: "Escribe: JSON.parse(raw);" },
+          { name: "removeItem()", q: "¿Cómo eliminas una clave específica de localStorage?", opts: ["localStorage.removeItem(\"tema\")", "localStorage.delete(\"tema\")", "localStorage.pop(\"tema\")"], ans: 0, code: "localStorage.removeItem(\"tema\");", hint: "Usa localStorage.removeItem(\"tema\");" }
+        ]
+      },
+      {
+        title: "Async 🌐",
+        subs: [
+          { name: "fetch()", q: "¿Qué función nativa hace peticiones HTTP en el navegador?", opts: ["fetch()", "request()", "httpGet()"], ans: 0, code: "fetch(\"/api/datos\");", hint: "Escribe: fetch(\"/api/datos\");" },
+          { name: "async / await", q: "¿Qué palabra permite esperar una promesa dentro de una función async?", opts: ["await", "wait", "pause"], ans: 0, code: "const res = await fetch(url);", hint: "Usa await fetch(url);" },
+          { name: "response.json()", q: "¿Cómo parseas la respuesta HTTP como JSON?", opts: ["await res.json()", "res.toObj()", "res.readJSON()"], ans: 0, code: "const data = await res.json();", hint: "Usa await res.json();" },
+          { name: "try / catch", q: "¿Cómo capturas errores en código async/await?", opts: ["try { ... } catch (err) { ... }", "if error { ... }", "rescue (err)"], ans: 0, code: "try { await fetch(url); } catch (e) { console.error(e); }", hint: "Envuelve el fetch en try { ... } catch (e) { ... }." },
+          { name: "Promise.all()", q: "¿Cómo ejecutas varias promesas en paralelo?", opts: ["Promise.all([p1, p2])", "Promise.sync(p1, p2)", "await p1 + p2"], ans: 0, code: "await Promise.all([p1, p2]);", hint: "Usa await Promise.all([p1, p2]);" }
+        ]
+      },
+      {
+        title: "Git 🌿",
+        subs: [
+          { name: "git init", q: "¿Qué comando inicializa un repositorio Git local?", opts: ["git init", "git start", "git create"], ans: 0, code: "git init", hint: "Escribe: git init" },
+          { name: "git add .", q: "¿Cómo añades todos los cambios al área de staging?", opts: ["git add .", "git stage all", "git save ."], ans: 0, code: "git add .", hint: "Escribe: git add ." },
+          { name: "git commit", q: "¿Cómo guardas un snapshot con mensaje?", opts: ["git commit -m \"msg\"", "git save -m \"msg\"", "git snap \"msg\""], ans: 0, code: "git commit -m \"Primer commit\"", hint: "Usa git commit -m \"Primer commit\"" },
+          { name: "git branch", q: "¿Cómo creas o listas ramas en Git?", opts: ["git branch", "git fork", "git tree"], ans: 0, code: "git branch -M main", hint: "Escribe: git branch -M main" },
+          { name: "git push", q: "¿Cómo subes tus commits al repositorio remoto?", opts: ["git push", "git upload", "git send"], ans: 0, code: "git push -u origin main", hint: "Usa git push -u origin main" }
+        ]
+      },
+      {
+        title: "Terminal 💻",
+        subs: [
+          { name: "cd", q: "¿Qué comando cambia de carpeta en la terminal?", opts: ["cd", "mv", "go"], ans: 0, code: "cd proyectos", hint: "Escribe: cd proyectos" },
+          { name: "ls / dir", q: "¿Qué comando lista archivos en Linux/macOS?", opts: ["ls", "list", "show"], ans: 0, code: "ls -la", hint: "Escribe: ls -la" },
+          { name: "mkdir", q: "¿Cómo creas un nuevo directorio?", opts: ["mkdir", "newdir", "mkfold"], ans: 0, code: "mkdir mi-web", hint: "Escribe: mkdir mi-web" },
+          { name: "rm", q: "¿Qué comando elimina un archivo?", opts: ["rm", "del-file", "erase"], ans: 0, code: "rm temp.txt", hint: "Escribe: rm temp.txt" },
+          { name: "pwd", q: "¿Cómo muestras la ruta de la carpeta actual?", opts: ["pwd", "where", "path"], ans: 0, code: "pwd", hint: "Escribe: pwd" }
+        ]
+      },
+      {
+        title: "Accesibilidad ♿",
+        subs: [
+          { name: "aria-label", q: "¿Cómo das nombre accesible a un botón solo con ícono?", opts: ["aria-label", "alt-btn", "label-icon"], ans: 0, code: "<button aria-label=\"Cerrar\">×</button>", hint: "Usa aria-label=\"Cerrar\"." },
+          { name: "role", q: "¿Qué atributo comunica el papel de un componente custom?", opts: ["role", "kind", "aria-kind"], ans: 0, code: "<div role=\"dialog\"></div>", hint: "Usa role=\"dialog\"." },
+          { name: "tabindex", q: "¿Qué valor permite enfocar un elemento con Tab en orden natural?", opts: ["tabindex=\"0\"", "tabindex=\"-9\"", "tab=\"yes\""], ans: 0, code: "<div tabindex=\"0\">Foco</div>", hint: "Usa tabindex=\"0\"." },
+          { name: "contraste", q: "¿Cuál es el contraste mínimo recomendado WCAG AA para texto normal?", opts: ["4.5:1", "1.2:1", "2.0:1"], ans: 0, code: "/* contraste >= 4.5:1 */", hint: "Escribe: /* contraste >= 4.5:1 */" },
+          { name: "focus-visible", q: "¿Qué pseudo-clase muestra el anillo solo en navegación por teclado?", opts: [":focus-visible", ":active", ":hover"], ans: 0, code: "button:focus-visible { outline: 3px solid #1cb0f6; }", hint: "Usa button:focus-visible." }
+        ]
+      },
+      {
+        title: "SEO 🔍",
+        subs: [
+          { name: "meta description", q: "¿Qué meta etiqueta resume la página en buscadores?", opts: ["<meta name=\"description\">", "<meta name=\"seo\">", "<summary>"], ans: 0, code: "<meta name=\"description\" content=\"Aprende a programar\">", hint: "Usa name=\"description\"." },
+          { name: "Open Graph", q: "¿Qué prefijo usan las etiquetas para compartir en redes sociales?", opts: ["og:", "fb:", "share:"], ans: 0, code: "<meta property=\"og:title\" content=\"Tu Primer Código\">", hint: "Usa property=\"og:title\"." },
+          { name: "canonical", q: "¿Qué enlace indica la URL principal sin duplicados?", opts: ["rel=\"canonical\"", "rel=\"main\"", "rel=\"primary\""], ans: 0, code: "<link rel=\"canonical\" href=\"https://example.com/\">", hint: "Usa rel=\"canonical\"." },
+          { name: "Jerarquía h1-h6", q: "¿Cuántos <h1> principales se recomiendan por página?", opts: ["Uno solo", "Diez", "Ninguno"], ans: 0, code: "<h1>Título principal</h1>", hint: "Escribe un solo <h1>." },
+          { name: "sitemap.xml", q: "¿Qué archivo ayuda a los buscadores a descubrir tus rutas?", opts: ["sitemap.xml", "routes.css", "index.json"], ans: 0, code: "Sitemap: https://example.com/sitemap.xml", hint: "Referencia sitemap.xml." }
+        ]
+      },
+      {
+        title: "Seguridad 🛡️",
+        subs: [
+          { name: "HTTPS", q: "¿Qué protocolo cifra la comunicación entre navegador y servidor?", opts: ["HTTPS", "FTP", "HTTP/0.9"], ans: 0, code: "https://example.com", hint: "Usa https://" },
+          { name: "Escape XSS", q: "¿Qué evita inyectar scripts maliciosos en el DOM?", opts: ["textContent en vez de innerHTML", "eval()", "document.write()"], ans: 0, code: "nodo.textContent = entradaUsuario;", hint: "Usa textContent." },
+          { name: "CSP", q: "¿Qué cabecera restringe desde dónde se cargan scripts?", opts: ["Content-Security-Policy", "Cache-Control", "Accept"], ans: 0, code: "Content-Security-Policy: default-src 'self'", hint: "Usa Content-Security-Policy." },
+          { name: "CORS", q: "¿Qué cabecera permite peticiones entre distintos orígenes?", opts: ["Access-Control-Allow-Origin", "X-Frame-Options", "ETag"], ans: 0, code: "Access-Control-Allow-Origin: https://example.com", hint: "Usa Access-Control-Allow-Origin." },
+          { name: "Validación", q: "¿Dónde es obligatorio validar los datos de un formulario?", opts: ["En el servidor (además del cliente)", "Solo en CSS", "En localStorage"], ans: 0, code: "if (!email.includes(\"@\")) throw new Error(\"Inválido\");", hint: "Valida que email incluya \"@\"." }
+        ]
+      },
+      {
+        title: "Rendimiento 🚀",
+        subs: [
+          { name: "Minify", q: "¿Qué reduce el peso eliminando espacios y comentarios?", opts: ["Minificación", "Indentación", "Duplicación"], ans: 0, code: "const a=1,b=2;", hint: "Escribe: const a=1,b=2;" },
+          { name: "Code splitting", q: "¿Cómo cargas módulos solo cuando el usuario los necesita?", opts: ["import() dinámico", "importar todo al inicio", "concatenar videos"], ans: 0, code: "const mod = await import(\"./modulo.js\");", hint: "Usa await import(\"./modulo.js\");" },
+          { name: "Cache-Control", q: "¿Qué cabecera indica cuánto tiempo guardar un recurso en caché?", opts: ["Cache-Control", "Content-Type", "Referer"], ans: 0, code: "Cache-Control: max-age=3600", hint: "Usa Cache-Control: max-age=3600" },
+          { name: "WebP", q: "¿Qué formato moderno comprime mejor imágenes que PNG/JPEG?", opts: ["WebP", "BMP", "TIFF"], ans: 0, code: "<img src=\"foto.webp\" alt=\"Foto\">", hint: "Usa extensión .webp" },
+          { name: "Debounce", q: "¿Qué técnica evita ejecutar una búsqueda en cada pulsación?", opts: ["debounce", "loop", "reload"], ans: 0, code: "clearTimeout(timer); timer = setTimeout(buscar, 300);", hint: "Usa clearTimeout y setTimeout." }
+        ]
+      },
+      {
+        title: "TypeScript 🔷",
+        subs: [
+          { name: "interface", q: "¿Cómo defines la forma de un objeto User?", opts: ["interface User { id: number; }", "class-data User", "shape User"], ans: 0, code: "interface User { id: number; }", hint: "Escribe: interface User { id: number; }" },
+          { name: "type alias", q: "¿Cómo creas un alias de tipo?", opts: ["type ID = string;", "let ID = string;", "alias ID = string"], ans: 0, code: "type ID = string;", hint: "Escribe: type ID = string;" },
+          { name: "Union A | B", q: "¿Cómo permites que un valor sea string O number?", opts: ["string | number", "string && number", "string + number"], ans: 0, code: "let id: string | number = 1;", hint: "Usa string | number." },
+          { name: "Generics <T>", q: "¿Qué hace un genérico <T> en una función?", opts: ["Reutiliza la función conservando el tipo", "Desactiva los tipos", "Convierte todo a texto"], ans: 0, code: "function echo<T>(v: T): T { return v; }", hint: "Usa <T>(v: T): T." },
+          { name: "strict mode", q: "¿Qué opción en tsconfig activa las validaciones más seguras?", opts: ["\"strict\": true", "\"loose\": true", "\"ignore\": false"], ans: 0, code: "\"strict\": true", hint: "Escribe: \"strict\": true" }
+        ]
+      },
+      {
+        title: "JSON 🗂️",
+        subs: [
+          { name: "Objeto JSON", q: "¿Cómo se escriben las claves en JSON válido?", opts: ["Con comillas dobles", "Sin comillas", "Con backticks"], ans: 0, code: "{ \"curso\": \"Web\" }", hint: "Usa comillas dobles: { \"curso\": \"Web\" }" },
+          { name: "Array JSON", q: "¿Cómo representas una lista en JSON?", opts: ["[1, 2, 3]", "(1, 2, 3)", "{1; 2; 3}"], ans: 0, code: "[ \"HTML\", \"CSS\" ]", hint: "Usa corchetes [ ]." },
+          { name: "Booleanos JSON", q: "¿Cómo se escribe un verdadero en JSON?", opts: ["true", "True", "\"TRUE\""], ans: 0, code: "{ \"activo\": true }", hint: "Usa true en minúsculas." },
+          { name: "Sin coma final", q: "¿Son válidas las comas finales (trailing commas) en JSON?", opts: ["No, causan error de sintaxis", "Sí, siempre", "Solo en arrays"], ans: 0, code: "{ \"a\": 1, \"b\": 2 }", hint: "No pongas coma después del último par." },
+          { name: "null JSON", q: "¿Cómo representas un valor vacío en JSON?", opts: ["null", "undefined", "None"], ans: 0, code: "{ \"foto\": null }", hint: "Usa null." }
+        ]
+      },
+      {
+        title: "SQL 🗄️",
+        subs: [
+          { name: "SELECT", q: "¿Qué comando consulta columnas de una tabla?", opts: ["SELECT", "GET", "FETCH"], ans: 0, code: "SELECT nombre FROM usuarios;", hint: "Usa SELECT nombre FROM usuarios;" },
+          { name: "WHERE", q: "¿Qué cláusula filtra las filas devueltas?", opts: ["WHERE", "FILTER", "WHEN"], ans: 0, code: "SELECT * FROM usuarios WHERE activo = 1;", hint: "Usa WHERE activo = 1;" },
+          { name: "JOIN", q: "¿Cómo combinas datos de dos tablas relacionadas?", opts: ["INNER JOIN", "MERGE", "ATTACH"], ans: 0, code: "SELECT * FROM a JOIN b ON a.id = b.a_id;", hint: "Usa JOIN ... ON ..." },
+          { name: "GROUP BY", q: "¿Qué cláusula agrupa filas para conteos o sumas?", opts: ["GROUP BY", "COLLECT", "BUCKET"], ans: 0, code: "SELECT rol, COUNT(*) FROM usuarios GROUP BY rol;", hint: "Usa GROUP BY rol;" },
+          { name: "INSERT INTO", q: "¿Cómo agregas una nueva fila a una tabla?", opts: ["INSERT INTO", "ADD ROW", "PUSH INTO"], ans: 0, code: "INSERT INTO usuarios (nombre) VALUES (\"Ana\");", hint: "Usa INSERT INTO ... VALUES (...);" }
+        ]
+      },
+      {
+        title: "Python 🐍",
+        subs: [
+          { name: "def", q: "¿Qué palabra clave define una función en Python?", opts: ["def", "function", "fn"], ans: 0, code: "def hola(): return \"Hola\"", hint: "Usa def hola():" },
+          { name: "List comprehension", q: "¿Cómo creas una lista de cuadrados en una línea?", opts: ["[x*x for x in nums]", "map(nums, x*x)", "list{x*x}"], ans: 0, code: "[x*x for x in nums]", hint: "Escribe: [x*x for x in nums]" },
+          { name: "dict", q: "¿Qué estructura guarda pares clave:valor en Python?", opts: ["dict ({})", "tuple (())", "set"], ans: 0, code: "user = {\"nombre\": \"Ana\"}", hint: "Usa {\"nombre\": \"Ana\"}." },
+          { name: "f-strings", q: "¿Cómo interpolas variables dentro de un string en Python?", opts: ["f\"Hola {nombre}\"", "`Hola ${nombre}`", "str(nombre)"], ans: 0, code: "f\"Hola {nombre}\"", hint: "Usa f\"Hola {nombre}\"" },
+          { name: "enumerate()", q: "¿Cómo obtienes índice y valor al iterar una lista?", opts: ["enumerate()", "index()", "count()"], ans: 0, code: "for i, v in enumerate(lista): print(i, v)", hint: "Usa enumerate(lista)." }
+        ]
+      },
+      {
+        title: "APIs 🔌",
+        subs: [
+          { name: "GET", q: "¿Qué método HTTP se usa para leer recursos?", opts: ["GET", "POST", "DELETE"], ans: 0, code: "fetch(url, { method: \"GET\" });", hint: "Usa method: \"GET\"." },
+          { name: "POST", q: "¿Qué método HTTP suele crear un nuevo recurso?", opts: ["POST", "GET", "HEAD"], ans: 0, code: "fetch(url, { method: \"POST\" });", hint: "Usa method: \"POST\"." },
+          { name: "PUT / PATCH", q: "¿Cuál se usa para actualización parcial?", opts: ["PATCH", "GET", "OPTIONS"], ans: 0, code: "fetch(url, { method: \"PATCH\" });", hint: "Usa method: \"PATCH\"." },
+          { name: "DELETE", q: "¿Qué método HTTP elimina un recurso?", opts: ["DELETE", "REMOVE", "DROP"], ans: 0, code: "fetch(url, { method: \"DELETE\" });", hint: "Usa method: \"DELETE\"." },
+          { name: "HTTP 200 / 404", q: "¿Qué código HTTP significa \"No encontrado\"?", opts: ["404", "200", "500"], ans: 0, code: "if (res.status === 404) console.log(\"No encontrado\");", hint: "Compara res.status === 404." }
+        ]
+      },
+      {
+        title: "Testing 🧪",
+        subs: [
+          { name: "Unit test", q: "¿Qué prueba una función aislada?", opts: ["Unit test", "Smoke test", "Stress test"], ans: 0, code: "test(\"suma\", () => {});", hint: "Escribe: test(\"suma\", () => {});" },
+          { name: "Assertion", q: "¿Qué verifica que el resultado coincida con lo esperado?", opts: ["expect(a).toBe(b)", "print(a)", "return a"], ans: 0, code: "expect(2 + 2).toBe(4);", hint: "Escribe: expect(2 + 2).toBe(4);" },
+          { name: "Mock", q: "¿Qué reemplaza una dependencia real (como una API) en tests?", opts: ["Mock", "Backup", "CSS"], ans: 0, code: "const mockFetch = () => Promise.resolve({});", hint: "Crea const mockFetch = ..." },
+          { name: "Coverage", q: "¿Qué mide el porcentaje de líneas ejecutadas por los tests?", opts: ["Coverage", "Latency", "FPS"], ans: 0, code: "// meta: coverage >= 80%", hint: "Escribe: // meta: coverage >= 80%" },
+          { name: "Edge cases", q: "¿Cuál es un ejemplo de caso borde al sumar o dividir?", opts: ["Dividir entre 0", "Sumar 1 + 1", "Leer un string normal"], ans: 0, code: "if (b === 0) throw new Error(\"Div/0\");", hint: "Valida if (b === 0)." }
+        ]
+      },
+      {
+        title: "Regex 🔎",
+        subs: [
+          { name: "^ y $", q: "¿Qué indican ^ y $ en una expresión regular?", opts: ["Inicio y fin de línea", "Suma y resta", "Comentarios"], ans: 0, code: "/^hola$/", hint: "Escribe: /^hola$/" },
+          { name: "\\d+", q: "¿Qué coincide con uno o más dígitos?", opts: ["/\\d+/", "/\\w+/", "/\\s+/"], ans: 0, code: "/\\d+/", hint: "Escribe: /\\d+/" },
+          { name: "[a-z]", q: "¿Qué coincide con letras minúsculas de la a a la z?", opts: ["/[a-z]/", "/[0-9]/", "/[^a]/"], ans: 0, code: "/[a-z]+/", hint: "Escribe: /[a-z]+/" },
+          { name: "Grupos ()", q: "¿Para qué sirven los paréntesis en regex?", opts: ["Capturar subcadenas", "Borrar texto", "Crear arrays"], ans: 0, code: "/(\\d{4})-(\\d{2})/", hint: "Usa paréntesis: /(\\d{4})-(\\d{2})/" },
+          { name: "Flags g/i", q: "¿Qué hace la bandera i en una regex?", opts: ["Ignora mayúsculas/minúsculas", "Invierte el texto", "Itera una vez"], ans: 0, code: "/codigo/gi", hint: "Escribe: /codigo/gi" }
+        ]
+      },
+      {
+        title: "SVG ✒️",
+        subs: [
+          { name: "viewBox", q: "¿Qué atributo hace que un SVG sea escalable?", opts: ["viewBox", "scaleBox", "sizeMap"], ans: 0, code: "<svg viewBox=\"0 0 100 100\"></svg>", hint: "Usa viewBox=\"0 0 100 100\"." },
+          { name: "<path>", q: "¿Qué elemento dibuja curvas y trazos complejos?", opts: ["<path d=\"...\">", "<line>", "<dot>"], ans: 0, code: "<path d=\"M10 10 L90 90\" />", hint: "Usa <path d=\"M10 10 L90 90\" />." },
+          { name: "<circle>", q: "¿Qué atributos posicionan el centro de un círculo SVG?", opts: ["cx y cy", "x y y", "left y top"], ans: 0, code: "<circle cx=\"50\" cy=\"50\" r=\"20\" />", hint: "Usa cx, cy y r." },
+          { name: "fill / stroke", q: "¿Cuál define el color del contorno en SVG?", opts: ["stroke", "fill", "border"], ans: 0, code: "<circle cx=\"50\" cy=\"50\" r=\"20\" fill=\"none\" stroke=\"#000\" />", hint: "Usa stroke=\"#000\"." },
+          { name: "currentColor", q: "¿Qué valor hereda el color de texto CSS en un ícono SVG?", opts: ["currentColor", "inheritColor", "sameColor"], ans: 0, code: "<svg fill=\"currentColor\"></svg>", hint: "Usa fill=\"currentColor\"." }
+        ]
+      },
+      {
+        title: "Canvas 🖌️",
+        subs: [
+          { name: "getContext('2d')", q: "¿Cómo obtienes el contexto de dibujo 2D?", opts: ["canvas.getContext(\"2d\")", "canvas.draw2d()", "canvas.open()"], ans: 0, code: "const ctx = canvas.getContext(\"2d\");", hint: "Usa canvas.getContext(\"2d\");" },
+          { name: "fillRect()", q: "¿Cómo dibujas un rectángulo relleno?", opts: ["ctx.fillRect(0, 0, 50, 50)", "ctx.box(50)", "ctx.drawSquare()"], ans: 0, code: "ctx.fillRect(0, 0, 50, 50);", hint: "Usa ctx.fillRect(0, 0, 50, 50);" },
+          { name: "beginPath()", q: "¿Qué inicia un nuevo trazo en Canvas?", opts: ["ctx.beginPath()", "ctx.newLine()", "ctx.start()"], ans: 0, code: "ctx.beginPath();", hint: "Escribe: ctx.beginPath();" },
+          { name: "requestAnimationFrame", q: "¿Qué API sincroniza animaciones con el refresco de pantalla?", opts: ["requestAnimationFrame()", "setInterval(fn, 1)", "while(true)"], ans: 0, code: "requestAnimationFrame(loop);", hint: "Escribe: requestAnimationFrame(loop);" },
+          { name: "clearRect()", q: "¿Cómo limpias el lienzo antes de dibujar el siguiente frame?", opts: ["ctx.clearRect(0, 0, w, h)", "ctx.reset()", "ctx.eraseAll()"], ans: 0, code: "ctx.clearRect(0, 0, w, h);", hint: "Usa ctx.clearRect(0, 0, w, h);" }
+        ]
+      },
+      {
+        title: "Fechas ⏱️",
+        subs: [
+          { name: "ISO 8601", q: "¿Cómo obtienes una fecha estándar ISO en JS?", opts: ["new Date().toISOString()", "Date.iso()", "new Date().format()"], ans: 0, code: "new Date().toISOString();", hint: "Escribe: new Date().toISOString();" },
+          { name: "UTC", q: "¿Qué zona horaria de referencia evita cambios de horario de verano?", opts: ["UTC", "Local", "PST"], ans: 0, code: "new Date().getUTCFullYear();", hint: "Usa getUTCFullYear()." },
+          { name: "Intl.DateTimeFormat", q: "¿Qué API formatea fechas según idioma y región?", opts: ["Intl.DateTimeFormat", "Date.lang", "Format.date"], ans: 0, code: "new Intl.DateTimeFormat(\"es-PE\").format(new Date());", hint: "Usa new Intl.DateTimeFormat(\"es-PE\")." },
+          { name: "Timestamps", q: "¿Cómo obtienes milisegundos actuales desde 1970?", opts: ["Date.now()", "Date.ms()", "time()"], ans: 0, code: "const ahora = Date.now();", hint: "Usa Date.now();" },
+          { name: "Zonas horarias", q: "¿Qué opción de Intl.DateTimeFormat fija la zona horaria?", opts: ["timeZone", "tzOffset", "region"], ans: 0, code: "{ timeZone: \"America/Lima\" }", hint: "Usa { timeZone: \"America/Lima\" }." }
+        ]
+      },
+      {
+        title: "Estado 🧠",
+        subs: [
+          { name: "Single source", q: "¿Qué significa \"única fuente de verdad\"?", opts: ["Un solo estado central del que se deriva la UI", "Guardar copias distintas en cada botón", "No usar variables"], ans: 0, code: "const state = { xp: 0 };", hint: "Define const state = { xp: 0 };" },
+          { name: "Inmutabilidad", q: "¿Cómo actualizas un array sin mutar el original?", opts: ["[...arr, nuevo]", "arr.push(nuevo)", "arr.splice(0)"], ans: 0, code: "const next = [...arr, nuevo];", hint: "Usa spread: [...arr, nuevo];" },
+          { name: "Derivados", q: "¿Dónde conviene calcular el porcentaje completado?", opts: ["Al renderizar a partir del estado base", "Duplicándolo manualmente en 5 sitios", "En un comentario"], ans: 0, code: "const pct = (done / total) * 100;", hint: "Calcula (done / total) * 100;" },
+          { name: "Sincronización", q: "¿Cuándo guardas el estado en localStorage?", opts: ["Después de cada cambio válido", "Solo al cerrar la pestaña", "Nunca"], ans: 0, code: "localStorage.setItem(\"app\", JSON.stringify(state));", hint: "Serializa state con JSON.stringify." },
+          { name: "Rollback", q: "¿Qué haces si una actualización remota falla?", opts: ["Revertir al estado anterior guardado", "Borrar toda la app", "Ignorar el error"], ans: 0, code: "state = prevState;", hint: "Escribe: state = prevState;" }
+        ]
+      },
+      {
+        title: "Arquitectura 🏗️",
+        subs: [
+          { name: "Separación de capas", q: "¿Por qué separar datos, lógica y vista?", opts: ["Facilita mantener y probar cada parte", "Hace el archivo más lento", "Solo sirve en Java"], ans: 0, code: "// data -> logic -> ui", hint: "Escribe: // data -> logic -> ui" },
+          { name: "Componentes", q: "¿Qué es un componente reutilizable?", opts: ["Una pieza encapsulada con su interfaz y contrato", "Un archivo sin nombre", "Una copia pegada 20 veces"], ans: 0, code: "function Card(titulo) { return `<div>${titulo}</div>`; }", hint: "Crea una función Card(titulo)." },
+          { name: "Servicios", q: "¿Dónde conviene aislar llamadas a APIs?", opts: ["En una capa de servicios", "Dentro del CSS", "En index.html head"], ans: 0, code: "async function getUsers() { return fetch(\"/api/users\"); }", hint: "Usa async function getUsers()." },
+          { name: "Contratos", q: "¿Qué define qué datos entran y salen de un módulo?", opts: ["Su interfaz / contrato", "El color del botón", "El nombre de la carpeta"], ans: 0, code: "// input: id -> output: User", hint: "Escribe: // input: id -> output: User" },
+          { name: "Versionado", q: "¿Qué significa v2.1.0 en SemVer?", opts: ["Major.Minor.Patch", "Año.Mes.Día", "Hora.Minuto.Segundo"], ans: 0, code: "\"version\": \"2.1.0\"", hint: "Escribe: \"version\": \"2.1.0\"" }
+        ]
+      },
+      {
+        title: "Depuración 🐛",
+        subs: [
+          { name: "Breakpoints", q: "¿Qué pausa la ejecución en una línea exacta en DevTools?", opts: ["Breakpoint / debugger", "console.clear()", "alert()"], ans: 0, code: "debugger;", hint: "Escribe: debugger;" },
+          { name: "Stack trace", q: "¿Qué muestra la ruta de llamadas hasta el error?", opts: ["err.stack", "err.name", "console.time"], ans: 0, code: "console.log(err.stack);", hint: "Escribe: console.log(err.stack);" },
+          { name: "Reproducir", q: "¿Cuál es el primer paso para arreglar un bug?", opts: ["Reproducirlo de forma consistente", "Cambiar código al azar", "Borrar git"], ans: 0, code: "// paso 1: reproducir el error", hint: "Escribe: // paso 1: reproducir el error" },
+          { name: "Aislar", q: "¿Qué logra comentar o aislar un módulo sospechoso?", opts: ["Reducir la causa raíz", "Aumentar errores", "Ocultar el bug en producción"], ans: 0, code: "console.assert(valor !== null);", hint: "Usa console.assert(valor !== null);" },
+          { name: "Regresión", q: "¿Qué evita que un bug arreglado vuelva a aparecer?", opts: ["Un test de regresión", "Más comentarios", "Esperar"], ans: 0, code: "test(\"no regresa bug\", () => {});", hint: "Escribe: test(\"no regresa bug\", () => {});" }
+        ]
+      },
+      {
+        title: "Patrones 🏛️",
+        subs: [
+          { name: "Factory", q: "¿Qué patrón crea objetos sin exponer la lógica interna?", opts: ["Factory", "Singleton", "Loop"], ans: 0, code: "const crearUser = nombre => ({ nombre });", hint: "Usa una función factory crearUser." },
+          { name: "Observer", q: "¿Qué patrón notifica a suscriptores cuando cambia un dato?", opts: ["Observer", "Adapter", "Proxy"], ans: 0, code: "listeners.forEach(fn => fn(state));", hint: "Usa listeners.forEach(fn => fn(state));" },
+          { name: "Strategy", q: "¿Qué patrón intercambia algoritmos según el caso?", opts: ["Strategy", "Template", "Stack"], ans: 0, code: "const estrategias = { suma: (a, b) => a + b };", hint: "Usa un mapa de funciones estrategias." },
+          { name: "Adapter", q: "¿Qué patrón traduce una interfaz incompatible a la que esperas?", opts: ["Adapter", "Iterator", "Builder"], ans: 0, code: "const adaptar = api => ({ nombre: api.full_name });", hint: "Transforma api.full_name en nombre." },
+          { name: "Repository", q: "¿Qué patrón abstrae el acceso a base de datos o storage?", opts: ["Repository", "Decorator", "Facade"], ans: 0, code: "const repo = { getAll: () => [] };", hint: "Define const repo = { getAll: () => [] };" }
+        ]
+      },
+      {
+        title: "Redes 🌍",
+        subs: [
+          { name: "DNS", q: "¿Qué sistema traduce un dominio a una dirección IP?", opts: ["DNS", "CSS", "SSH"], ans: 0, code: "example.com -> 93.184.216.34", hint: "Escribe: example.com -> 93.184.216.34" },
+          { name: "TLS", q: "¿Qué capa cifra los paquetes en HTTPS?", opts: ["TLS", "UDP", "ICMP"], ans: 0, code: "// TLS 1.3", hint: "Escribe: // TLS 1.3" },
+          { name: "Latencia", q: "¿Qué mide el tiempo de ida y vuelta (RTT) de una petición?", opts: ["Latencia", "Ancho de banda", "DPI"], ans: 0, code: "// latencia medida en ms", hint: "Escribe: // latencia medida en ms" },
+          { name: "CDN", q: "¿Qué acerca archivos estáticos geográficamente al usuario?", opts: ["CDN", "RAM", "BIOS"], ans: 0, code: "https://cdn.example.com/app.js", hint: "Usa un subdominio cdn." },
+          { name: "HTTP/3", q: "¿Sobre qué protocolo de transporte corre HTTP/3?", opts: ["QUIC (UDP)", "FTP", "SMTP"], ans: 0, code: "// HTTP/3 usa QUIC", hint: "Escribe: // HTTP/3 usa QUIC" }
+        ]
+      },
+      {
+        title: "Auth 🔐",
+        subs: [
+          { name: "Session cookie", q: "¿Qué bandera evita que JavaScript lea una cookie de sesión?", opts: ["HttpOnly", "Public", "Readable"], ans: 0, code: "Set-Cookie: sid=abc; HttpOnly; Secure", hint: "Incluye HttpOnly; Secure." },
+          { name: "JWT", q: "¿Cuántas partes separadas por puntos tiene un JWT?", opts: ["3 (header.payload.signature)", "1", "5"], ans: 0, code: "header.payload.signature", hint: "Escribe: header.payload.signature" },
+          { name: "Refresh token", q: "¿Para qué sirve un refresh token?", opts: ["Renovar el access token sin pedir clave", "Estilizar el login", "Comprimir imágenes"], ans: 0, code: "POST /auth/refresh", hint: "Escribe: POST /auth/refresh" },
+          { name: "RBAC", q: "¿Qué significa control de acceso basado en roles?", opts: ["RBAC", "HTML", "CORS"], ans: 0, code: "if (user.role !== \"admin\") return 403;", hint: "Valida user.role !== \"admin\"." },
+          { name: "MFA", q: "¿Qué añade una segunda capa de verificación además de la contraseña?", opts: ["MFA / 2FA", "Un segundo CSS", "Doble clic"], ans: 0, code: "// MFA: clave + código TOTP", hint: "Escribe: // MFA: clave + código TOTP" }
+        ]
+      },
+      {
+        title: "Deploy ☁️",
+        subs: [
+          { name: "Build artifact", q: "¿Qué carpeta suele contener el sitio compilado listo para subir?", opts: ["dist / build", "node_modules", ".git"], ans: 0, code: "npm run build", hint: "Escribe: npm run build" },
+          { name: "Rollback", q: "¿Qué permite volver rápido a la versión anterior si falla el deploy?", opts: ["Rollback", "Minify", "Reboot"], ans: 0, code: "git revert HEAD", hint: "Escribe: git revert HEAD" },
+          { name: "Env vars", q: "¿Dónde se guardan claves API en producción?", opts: ["Variables de entorno", "En el código HTML público", "En un comentario"], ans: 0, code: "process.env.API_KEY", hint: "Escribe: process.env.API_KEY" },
+          { name: "Healthcheck", q: "¿Qué endpoint confirma que el servidor está vivo?", opts: ["/health", "/favicon.ico", "/robots.txt"], ans: 0, code: "GET /health -> 200 OK", hint: "Escribe: GET /health -> 200 OK" },
+          { name: "CI/CD", q: "¿Qué automatiza pruebas y despliegue en cada push?", opts: ["CI/CD pipeline", "Un archivo .txt", "Copiar por USB"], ans: 0, code: "on: [push]", hint: "Escribe: on: [push]" }
+        ]
+      },
+      {
+        title: "Producto 🎯",
+        subs: [
+          { name: "MVP", q: "¿Qué es un Producto Mínimo Viable?", opts: ["La versión más simple que resuelve el problema real", "Una app con 1000 funciones sin probar", "Solo el logo"], ans: 0, code: "// MVP: problema -> solución -> feedback", hint: "Escribe: // MVP: problema -> solución -> feedback" },
+          { name: "Métricas", q: "¿Qué mide si los usuarios regresan al día siguiente?", opts: ["Retención", "Color de fondo", "Líneas de código"], ans: 0, code: "const retencion = activosDia2 / nuevosDia1;", hint: "Calcula activosDia2 / nuevosDia1." },
+          { name: "UX copy", q: "¿Qué hace un buen texto en un botón?", opts: ["Indica claramente la acción (ej. \"Guardar cambios\")", "Dice solo \"Haz clic aquí\"", "Es un párrafo largo"], ans: 0, code: "<button>Guardar cambios</button>", hint: "Escribe: <button>Guardar cambios</button>" },
+          { name: "Onboarding", q: "¿Qué logra un buen onboarding?", opts: ["Que el usuario entienda y obtenga valor rápido", "Bloquearlo con 10 popups", "Pedir tarjeta sin contexto"], ans: 0, code: "// paso 1: primer logro en < 1 min", hint: "Escribe: // paso 1: primer logro en < 1 min" },
+          { name: "Iteración", q: "¿Cuál es el ciclo sano de mejora de producto?", opts: ["Construir, medir, aprender y ajustar", "Construir y olvidar", "Nunca escuchar usuarios"], ans: 0, code: "while (producto) { medir(); mejorar(); }", hint: "Usa while (producto) { medir(); mejorar(); }" }
+        ]
+      }
+    ];
+
+    // ==================== COSMETICS SHOP ====================
+    const BASE_CHARS = [
+      { id: "cyber", name: "Cyber Coder", emoji: "🧑‍💻", defaultTone: "#fde68a" },
+      { id: "creative", name: "Dev Creativa", emoji: "👩‍🎨", defaultTone: "#fed7aa" },
+      { id: "robot", name: "Robot Coder", emoji: "🤖", defaultTone: "#cbd5e1" }
+    ];
+
+    const SKIN_TONES = [
+      { id: "cream", color: "#fde68a", label: "Cálido" },
+      { id: "peach", color: "#fed7aa", label: "Durazno" },
+      { id: "bronze", color: "#d69e6c", label: "Bronce" },
+      { id: "cocoa", color: "#a47148", label: "Cacao" },
+      { id: "silver", color: "#cbd5e1", label: "Plata" },
+      { id: "mint", color: "#a7f3d0", label: "Menta" }
+    ];
+
+    const SHOP_ITEMS = [
+      // Ropa Aesthetic
+      { id: "aes_hoodie_pastel", label: "Hoodie oversized pastel", emoji: "🧥", price: 45, slot: "outfit", cat: "aesthetic" },
+      { id: "aes_cardigan_beige", label: "Cárdigan beige aesthetic", emoji: "🧶", price: 50, slot: "outfit", cat: "aesthetic" },
+      { id: "aes_sweater_lila", label: "Suéter lila cuello blanco", emoji: "👚", price: 55, slot: "outfit", cat: "aesthetic" },
+      { id: "aes_denim_retro", label: "Chaqueta denim retro", emoji: "👕", price: 60, slot: "outfit", cat: "aesthetic" },
+      // Ropa Deportiva
+      { id: "dep_jersey", label: "Jersey deportivo rayas", emoji: "⚽", price: 45, slot: "outfit", cat: "deportiva" },
+      { id: "dep_chandal", label: "Chándal franjas laterales", emoji: "🏃", price: 55, slot: "outfit", cat: "deportiva" },
+      { id: "dep_runner_neon", label: "Conjunto runner neón", emoji: "⚡", price: 60, slot: "outfit", cat: "deportiva" },
+      { id: "dep_hoodie_fitness", label: "Hoodie fitness gris", emoji: "🏋️", price: 50, slot: "outfit", cat: "deportiva" },
+      // Gorras / Sombreros
+      { id: "hat_dad_aes", label: "Gorra dad hat aesthetic", emoji: "🧢", price: 35, slot: "hat", cat: "gorras" },
+      { id: "hat_beanie", label: "Beanie tejido", emoji: " beanie".trim() ? "🎿" : "🧢", price: 40, slot: "hat", cat: "gorras" },
+      { id: "hat_headband", label: "Banda deportiva frente", emoji: "🎗️", price: 30, slot: "hat", cat: "gorras" },
+      { id: "hat_cyber", label: "Gorra cyber", emoji: "🕹️", price: 45, slot: "hat", cat: "gorras" },
+      // Gafas / Accesorios
+      { id: "acc_glasses_round", label: "Gafas redondas aesthetic", emoji: "👓", price: 35, slot: "glasses", cat: "accesorios" },
+      { id: "acc_sport_mirror", label: "Lentes deportivos espejados", emoji: "🕶️", price: 45, slot: "glasses", cat: "accesorios" },
+      { id: "acc_headphones_lofi", label: "Audífonos diadema lo-fi", emoji: "🎧", price: 50, slot: "headphones", cat: "accesorios" }
+    ];
+
+    // ==================== STATE ====================
+    const STORAGE_KEY = "tpc_state_50_v2";
+    const DEFAULT_STATE = {
+      streak: 1,
+      hearts: 5,
+      gems: 120,
+      xp: 0,
+      done: {},
+      owned: [],
+      baseChar: "cyber",
+      skinTone: "#fde68a",
+      equipped: { hat: null, glasses: null, outfit: null, headphones: null }
+    };
+
+    let state = loadState();
+    let activeLesson = null; // { li, si, lvl, sub }
+    let selectedOpt = null;
+    let activeShopCat = "all";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          ...DEFAULT_STATE,
+          ...parsed,
+          equipped: { ...DEFAULT_STATE.equipped, ...(parsed.equipped || {}) }
+        };
+      } catch {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    // ==================== VIEW SWITCHER ====================
+    function switchView(view) {
+      ["home", "path", "shop"].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle("hidden", v !== view);
+      });
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === view);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // ==================== AVATAR SVG BUILDER (CHUBBY & LAYERED) ====================
+    function buildAvatarSVG() {
+      const skin = state.skinTone || "#fde68a";
+      const isRobot = state.baseChar === "robot";
+      const isCreative = state.baseChar === "creative";
+      const outfitId = state.equipped.outfit;
+
+      // Outfit SVG (cleanly layered on torso, never overlaps face)
+      let outfitSVG = `
+        <ellipse cx="42" cy="122" rx="14" ry="15" transform="rotate(18 42 122)" fill="#3b82f6" stroke="#1e293b" stroke-width="3"/>
+        <ellipse cx="138" cy="122" rx="14" ry="15" transform="rotate(-18 138 122)" fill="#3b82f6" stroke="#1e293b" stroke-width="3"/>
+        <path d="M46 120 C46 98 66 96 90 96 C114 96 134 98 134 120 C134 152 118 166 90 166 C62 166 46 152 46 120 Z" fill="#3b82f6" stroke="#1e293b" stroke-width="3"/>
+        <path d="M72 104 Q90 116 108 104" fill="none" stroke="#fff" stroke-width="3" opacity="0.75"/>
+      `;
+
+      if (outfitId === "aes_hoodie_pastel") {
+        outfitSVG = `
+          <ellipse cx="42" cy="122" rx="15" ry="16" transform="rotate(18 42 122)" fill="#fbcfe8" stroke="#1e293b" stroke-width="3"/>
+          <ellipse cx="138" cy="122" rx="15" ry="16" transform="rotate(-18 138 122)" fill="#fbcfe8" stroke="#1e293b" stroke-width="3"/>
+          <path d="M44 120 C44 96 66 96 90 96 C114 96 136 96 136 120 C136 154 118 166 90 166 C62 166 44 154 44 120 Z" fill="#fbcfe8" stroke="#1e293b" stroke-width="3"/>
+          <path d="M70 103 Q90 118 110 103" fill="none" stroke="#fdf2f8" stroke-width="4" stroke-linecap="round"/>
+          <line x1="82" y1="112" x2="82" y2="130" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="98" y1="112" x2="98" y2="130" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+          <rect x="68" y="136" width="44" height="16" rx="8" fill="#f9a8d4" stroke="#1e293b" stroke-width="2"/>
+        `;
+      } else if (outfitId === "aes_cardigan_beige") {
+        outfitSVG = `
+          <ellipse cx="42" cy="122" rx="14" ry="15" transform="rotate(18 42 122)" fill="#d6b89c" stroke="#1e293b" stroke-width="3"/>
+          <ellipse cx="138" cy="122" rx="14" ry="15" transform="rotate(-18 138 122)" fill="#d6b89c" stroke="#1e293b" stroke-width="3"/>
+          <path d="M46 120 C46 98 66 96 90 96 C114 96 134 98 134 120 C134 152 118 166 90 166 C62 166 46 152 46 120 Z" fill="#fffbeb" stroke="#1e293b" stroke-width="3"/>
+          <path d="M46 120 C46 98 64 96 80 96 L80 165 C60 162 46 148 46 120 Z" fill="#d6b89c" stroke="#1e293b" stroke-width="2.5"/>
+          <path d="M134 120 C134 98 116 96 100 96 L100 165 C120 162 134 148 134 120 Z" fill="#d6b89c" stroke="#1e293b" stroke-width="2.5"/>
+          <circle cx="84" cy="122" r="2.8" fill="#78350f"/>
+          <circle cx="84" cy="138" r="2.8" fill="#78350f"/>
+          <circle cx="84" cy="154" r="2.8" fill="#78350f"/>
+        `;
+      } else if (outfitId === "aes_sweater_lila") {
+        outfitSVG = `
+          <ellipse cx="42" cy="122" rx="14" ry="15" transform="rotate(18 42 122)" fill="#c4b5fd" stroke="#1e293b" stroke-width="3"/>
+          <ellipse cx="138" cy="122" rx="14" ry="15" transform="rotate(-18 138 122)" fill="#c4b5fd" stroke="#1e293b" stroke-width="3"/>
+          <path d="M46 120 C46 98 66 96 90 96 C114 96 134 98 134 120 C134 152 118 166 90 166 C62 166 46 152 46 120 Z" fill="#c4b5fd" stroke="#1e293b" stroke-width="3"/>
+          <polygon points="72,96 90,114 108,96" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+          <line x1="60" y1="130" x2="120" y2="130" stroke="#a78bfa" stroke-width="3" stroke-dasharray="6 4"/>
+          <line x1="58" y1="146" x2="122" y2="146" stroke="#a78bfa" stroke-width="3" stroke-dasharray="6 4"/>
+        `;
+      } else if (outfitId === "aes_denim_retro") {
+        outfitSVG = `
+          <ellipse cx="42" cy="122" rx="14" ry="15" transform="rotate(18 42 122)" fill="#60a5fa" stroke="#1e293b" stroke-width="3"/>
+          <ellipse cx="138" cy="122" rx="14" ry="15" transform="rotate(-18 138 122)" fill="#60a5fa" stroke="#1e293b" stroke-width="3"/>
+          <path d="M46 120 C46 98 66 96 90 96 C114 96 134 98 134 120 C134 152 118 166 90 166 C62 166 46 152 46 120 Z" fill="#60a5fa" stroke="#1e293b" stroke-width="3"/>
+          <rect x="82" y="98" width="16" height="66" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+          <rect x="58" y="122" width="16" height="14" rx="3" fill="#3b82f6" stroke="#1e293b" stroke-width="2"/>
+          <rect x="106" y="122" width="16" height="14" rx="3" fill="#3b82f6" stroke="#1e293b" stroke-width="2"/>
+        `;
+      } else if (outfitId === "dep_jersey") {
+        outfitSVG = `
+          <ellipse cx="42" cy="122" rx="14" ry="15" transform="rotate(18 42 122)" fill="#0ea5e9" stroke="#1e293b" stroke-width="3"/>
+          <ellipse cx="138" cy="122" rx="14" ry="15" transform="rotate(-18 138 122)" fill="#0ea5e9" stroke="#1e293b" stroke-width="3"/>
+          <path d="M46 120 C46 98 66 96 90 96 C114 96 134 98 134 120 C134 152 118 166 90 166 C62 166 46 152 46 120 Z" fill="#0ea5e9" stroke="#1e293b" stroke-width="3"/>
+          <rect x="66" y="98" width="10" height="64" fill="#ffffff" opacity="0.9"/>
+          <rect x="104" y="98" width="10" height="64" fill="#ffffff" opacity="0.9"/>
+          <text x="90" y="138" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">10</text>
+        `;
+      } else if (outfitId === "dep_chandal") {
+        outfitSVG = `
+          <ellipse cx="42" cy="122" rx="14" ry="15" transform="rotate(18 42 122)" fill="#0f172a" stroke="#1e293b" stroke-width="3"/>
+          <ellipse cx="138" cy="122" rx="14" ry="15" transform="rotate(-18 138 122)" fill="#0f172a" stroke="#1e293b" stroke-width="3"/>
+          <path d="M46 120 C46 98 66 96 90 96 C114 96 134 98 134 120 C134 152 118 166 90 166 C62 166 46 152 46 120 Z" fill="#0f172a" stroke="#1e293b" stroke-width="3"/>
+          <line x1="90" y1="98" x2="90" y2="165" stroke="#fff" stroke-width="3"/>
+          <line x1="56" y1="108" x2="56" y2="152" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+          <line x1="124" y1="108" x2="124" y2="152" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+        `;
+      } else if (outfitId === "dep_runner_neon") {
+        outfitSVG = `
+          <ellipse cx="42" cy="122" rx="14" ry="15" transform="rotate(18 42 122)" fill="#10b981" stroke="#1e293b" stroke-width="3"/>
+          <ellipse cx="138" cy="122" rx="14" ry="15" transform="rotate(-18 138 122)" fill="#10b981" stroke="#1e293b" stroke-width="3"/>
+          <path d="M46 120 C46 98 66 96 90 96 C114 96 134 98 134 120 C134 152 118 166 90 166 C62 166 46 152 46 120 Z" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+          <path d="M46 130 L134 130 L132 142 L48 142 Z" fill="#84cc16"/>
+          <line x1="90" y1="98" x2="90" y2="165" stroke="#84cc16" stroke-width="3"/>
+        `;
+      } else if (outfitId === "dep_hoodie_fitness") {
+        outfitSVG = `
+          <ellipse cx="42" cy="122" rx="15" ry="16" transform="rotate(18 42 122)" fill="#94a3b8" stroke="#1e293b" stroke-width="3"/>
+          <ellipse cx="138" cy="122" rx="15" ry="16" transform="rotate(-18 138 122)" fill="#94a3b8" stroke="#1e293b" stroke-width="3"/>
+          <path d="M44 120 C44 96 66 96 90 96 C114 96 136 96 136 120 C136 154 118 166 90 166 C62 166 44 154 44 120 Z" fill="#94a3b8" stroke="#1e293b" stroke-width="3"/>
+          <line x1="90" y1="98" x2="90" y2="165" stroke="#334155" stroke-width="3"/>
+          <rect x="64" y="136" width="18" height="14" rx="4" fill="#64748b" stroke="#1e293b" stroke-width="1.5"/>
+          <rect x="98" y="136" width="18" height="14" rx="4" fill="#64748b" stroke="#1e293b" stroke-width="1.5"/>
+        `;
+      }
+
+      // Glasses Layer
+      let glassesSVG = "";
+      if (state.equipped.glasses === "acc_glasses_round") {
+        glassesSVG = `
+          <circle cx="75" cy="64" r="11" fill="rgba(255,255,255,0.2)" stroke="#1e293b" stroke-width="2.8"/>
+          <circle cx="105" cy="64" r="11" fill="rgba(255,255,255,0.2)" stroke="#1e293b" stroke-width="2.8"/>
+          <line x1="86" y1="64" x2="94" y2="64" stroke="#1e293b" stroke-width="2.8"/>
+        `;
+      } else if (state.equipped.glasses === "acc_sport_mirror") {
+        glassesSVG = `
+          <path d="M58 56 Q90 50 122 56 L118 72 Q90 78 62 72 Z" fill="rgba(56,189,248,0.82)" stroke="#0f172a" stroke-width="2.8"/>
+          <line x1="68" y1="58" x2="78" y2="70" stroke="#fff" stroke-width="2.5" opacity="0.7"/>
+        `;
+      }
+
+      // Headphones Layer
+      const headphonesSVG = state.equipped.headphones === "acc_headphones_lofi" ? `
+        <path d="M50 66 Q50 22 90 22 Q130 22 130 66" fill="none" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
+        <rect x="40" y="54" width="14" height="26" rx="7" fill="#f472b6" stroke="#1e293b" stroke-width="2.5"/>
+        <rect x="126" y="54" width="14" height="26" rx="7" fill="#f472b6" stroke="#1e293b" stroke-width="2.5"/>
+      ` : "";
+
+      // Hat Layer
+      let hatSVG = "";
+      if (state.equipped.hat === "hat_dad_aes") {
+        hatSVG = `
+          <path d="M56 44 Q90 16 124 44 Z" fill="#fef3c7" stroke="#1e293b" stroke-width="3"/>
+          <path d="M52 44 L134 44 Q140 44 136 50 L52 50 Z" fill="#d6b89c" stroke="#1e293b" stroke-width="2.5"/>
+        `;
+      } else if (state.equipped.hat === "hat_beanie") {
+        hatSVG = `
+          <path d="M54 46 Q90 10 126 46 Z" fill="#a78bfa" stroke="#1e293b" stroke-width="3"/>
+          <rect x="52" y="39" width="76" height="12" rx="6" fill="#7c3aed" stroke="#1e293b" stroke-width="2.5"/>
+          <circle cx="90" cy="14" r="6" fill="#c4b5fd" stroke="#1e293b" stroke-width="2"/>
+        `;
+      } else if (state.equipped.hat === "hat_headband") {
+        hatSVG = `
+          <rect x="54" y="42" width="72" height="10" rx="5" fill="#ef4444" stroke="#1e293b" stroke-width="2.5"/>
+          <line x1="56" y1="47" x2="124" y2="47" stroke="#ffffff" stroke-width="2.5"/>
+        `;
+      } else if (state.equipped.hat === "hat_cyber") {
+        hatSVG = `
+          <path d="M56 44 Q90 14 124 44 Z" fill="#0f172a" stroke="#1e293b" stroke-width="3"/>
+          <path d="M52 44 L138 44 Q144 44 140 50 L52 50 Z" fill="#22d3ee" stroke="#0f172a" stroke-width="2.5"/>
+        `;
+      }
+
+      // Base Character details
+      const robotAntenna = isRobot ? `
+        <line x1="90" y1="32" x2="90" y2="18" stroke="#1e293b" stroke-width="3"/>
+        <circle cx="90" cy="16" r="5" fill="#22d3ee" stroke="#1e293b" stroke-width="2"/>
+      ` : "";
+
+      const hairSVG = isCreative ? `
+        <path d="M50 62 Q48 28 90 28 Q132 28 130 62 Q122 44 90 44 Q58 44 50 62 Z" fill="#4c1d95" stroke="#1e293b" stroke-width="2.5"/>
+      ` : (!isRobot ? `
+        <path d="M56 46 Q90 26 124 46 Q104 38 90 44 Q74 36 56 46 Z" fill="#334155" stroke="#1e293b" stroke-width="2"/>
+      ` : "");
+
+      const faceScreen = isRobot ? `
+        <rect x="60" y="48" width="60" height="34" rx="12" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+        <circle cx="76" cy="64" r="5" fill="#22d3ee"/>
+        <circle cx="104" cy="64" r="5" fill="#22d3ee"/>
+        <path d="M80 74 Q90 80 100 74" fill="none" stroke="#22d3ee" stroke-width="2.5" stroke-linecap="round"/>
+      ` : `
+        <ellipse cx="66" cy="75" rx="6" ry="3.5" fill="#fda4af" opacity="0.7"/>
+        <ellipse cx="114" cy="75" rx="6" ry="3.5" fill="#fda4af" opacity="0.7"/>
+        <circle cx="76" cy="64" r="4.5" fill="#0f172a"/>
+        <circle cx="74.5" cy="62.5" r="1.5" fill="#fff"/>
+        <circle cx="104" cy="64" r="4.5" fill="#0f172a"/>
+        <circle cx="102.5" cy="62.5" r="1.5" fill="#fff"/>
+        <path d="M80 78 Q90 87 100 78" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+      `;
+
+      return `
+        <svg viewBox="0 0 180 180" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <!-- 1. Chubby Body Base -->
+          <ellipse cx="42" cy="128" rx="16" ry="22" transform="rotate(18 42 128)" fill="${skin}" stroke="#1e293b" stroke-width="3"/>
+          <ellipse cx="138" cy="128" rx="16" ry="22" transform="rotate(-18 138 128)" fill="${skin}" stroke="#1e293b" stroke-width="3"/>
+          <ellipse cx="90" cy="128" rx="46" ry="40" fill="${skin}" stroke="#1e293b" stroke-width="3"/>
+          <!-- 2. Layered Clothes / Outfit -->
+          ${outfitSVG}
+          <!-- 3. Head, Ears & Hair/Antenna -->
+          ${robotAntenna}
+          <circle cx="52" cy="68" r="8" fill="${skin}" stroke="#1e293b" stroke-width="2.5"/>
+          <circle cx="128" cy="68" r="8" fill="${skin}" stroke="#1e293b" stroke-width="2.5"/>
+          <ellipse cx="90" cy="66" rx="38" ry="34" fill="${skin}" stroke="#1e293b" stroke-width="3"/>
+          ${hairSVG}
+          ${faceScreen}
+          <!-- 4. Glasses, Headphones & Hat -->
+          ${glassesSVG}
+          ${headphonesSVG}
+          ${hatSVG}
+        </svg>
+      `;
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderStats() {
+      const doneCount = Object.keys(state.done).length;
+      const total = LEVELS.length * 5;
+      const pct = Math.round((doneCount / total) * 100);
+
+      document.getElementById("statStreak").innerHTML = `<span class="flame">🔥</span> ${state.streak}`;
+      document.getElementById("statHearts").textContent = `❤️ ${state.hearts}`;
+      document.getElementById("statGems").textContent = `💎 ${state.gems}`;
+      document.getElementById("statXP").textContent = `⚡ ${state.xp} XP`;
+      document.getElementById("shopGemsLabel").textContent = `${state.gems} 💎`;
+
+      document.getElementById("progressText").textContent = `${doneCount} / ${total}`;
+      document.getElementById("progressPct").textContent = `${pct}%`;
+
+      document.getElementById("homeStreak").textContent = `${state.streak} ${state.streak === 1 ? "día" : "días"}`;
+      document.getElementById("homeProgress").textContent = `${doneCount} / ${total}`;
+      document.getElementById("homeGems").textContent = `${state.gems}`;
+      document.getElementById("homeXP").textContent = `${state.xp} XP`;
+
+      const days = ["L", "M", "M", "J", "V", "S", "D"];
+      const cal = document.getElementById("weeklyCalendar");
+      if (cal) {
+        cal.innerHTML = days.map((d, i) => `
+          <div class="w-9 h-9 rounded-full flex items-center justify-center font-black text-xs border-2 ${
+            i < Math.min(7, state.streak)
+              ? "bg-orange-100 border-[#ff9600] text-[#e08200]"
+              : "bg-slate-50 border-slate-200 text-slate-400"
+          }">${d}</div>
+        `).join("");
+      }
+    }
+
+    function renderAvatar() {
+      const svg = buildAvatarSVG();
+      const homeMount = document.getElementById("homeAvatarMount");
+      const shopMount = document.getElementById("shopAvatarMount");
+      if (homeMount) homeMount.innerHTML = svg;
+      if (shopMount) shopMount.innerHTML = svg;
+
+      const charObj = BASE_CHARS.find(c => c.id === state.baseChar) || BASE_CHARS[0];
+      const lbl = document.getElementById("homeCharLabel");
+      if (lbl) lbl.textContent = `${charObj.emoji} ${charObj.name}`;
+
+      // Character Selector
+      const cs = document.getElementById("charSelector");
+      if (cs) {
+        cs.innerHTML = BASE_CHARS.map(c => `
+          <button onclick="selectBaseChar('${c.id}')" class="rounded-xl p-2 border-2 text-center transition ${
+            state.baseChar === c.id ? "border-[#1cb0f6] bg-sky-50" : "border-slate-200 bg-white hover:bg-slate-50"
+          }">
+            <div class="text-xl">${c.emoji}</div>
+            <div class="text-[10px] font-black text-slate-700 leading-tight mt-0.5">${c.name.split(" ")[0]}</div>
+          </button>
+        `).join("");
+      }
+
+      // Tone Selector
+      const ts = document.getElementById("toneSelector");
+      if (ts) {
+        ts.innerHTML = SKIN_TONES.map(t => `
+          <button title="${t.label}" onclick="selectSkinTone('${t.color}')" class="w-8 h-8 rounded-full border-2 transition ${
+            state.skinTone === t.color ? "border-slate-900 scale-110 shadow" : "border-white shadow-sm"
+          }" style="background:${t.color}"></button>
+        `).join("");
+      }
+    }
+
+    window.selectBaseChar = (id) => {
+      state.baseChar = id;
+      const found = BASE_CHARS.find(c => c.id === id);
+      if (found) state.skinTone = found.defaultTone;
+      saveState();
+      renderAvatar();
+    };
+
+    window.selectSkinTone = (color) => {
+      state.skinTone = color;
+      saveState();
+      renderAvatar();
+    };
+
+    function renderShop() {
+      const grid = document.getElementById("shopGrid");
+      grid.innerHTML = "";
+      const filtered = activeShopCat === "all"
+        ? SHOP_ITEMS
+        : SHOP_ITEMS.filter(i => i.cat === activeShopCat);
+
+      filtered.forEach(item => {
+        const owned = state.owned.includes(item.id);
+        const equipped = state.equipped[item.slot] === item.id;
+        const card = document.createElement("div");
+        card.className = `rounded-3xl border-2 p-4 flex flex-col gap-2.5 text-center transition ${
+          equipped ? "border-[#58cc02] bg-emerald-50/50 shadow-sm" : "border-slate-200 bg-white"
+        }`;
+        card.innerHTML = `
+          <div class="text-3xl">${item.emoji}</div>
+          <div class="font-extrabold text-sm text-slate-800 leading-tight">${item.label}</div>
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">${item.cat}</div>
+        `;
+        const btn = document.createElement("button");
+        btn.className = `btn-3d rounded-xl py-2 px-3 text-xs font-black mt-auto ${
+          equipped ? "btn-orange" : owned ? "btn-green" : "btn-blue"
+        }`;
+        btn.textContent = equipped ? "Quitar" : owned ? "Equipar" : `Comprar • ${item.price} 💎`;
+        btn.onclick = () => {
+          if (!owned) {
+            if (state.gems < item.price) {
+              showToast("Necesitas más gemas 💎");
+              return;
+            }
+            state.gems -= item.price;
+            state.owned.push(item.id);
+            showToast(`¡Compraste ${item.label}!`);
+          }
+          state.equipped[item.slot] = equipped ? null : item.id;
+          saveState();
+          renderStats();
+          renderAvatar();
+          renderShop();
+        };
+        card.appendChild(btn);
+        grid.appendChild(card);
+      });
+    }
+
+    function renderLevels() {
+      const grid = document.getElementById("levelsGrid");
+      grid.innerHTML = "";
+      const colors = [
+        { bg: "bg-[#58cc02]", border: "border-[#46a302]", light: "bg-emerald-50" },
+        { bg: "bg-[#1cb0f6]", border: "border-[#1899d6]", light: "bg-sky-50" },
+        { bg: "bg-[#ce82ff]", border: "border-[#a552db]", light: "bg-purple-50" },
+        { bg: "bg-[#ff9600]", border: "border-[#e08200]", light: "bg-orange-50" }
+      ];
+
+      LEVELS.forEach((lvl, li) => {
+        const theme = colors[li % colors.length];
+        const doneInLevel = lvl.subs.filter((_, si) => state.done[`${li}-${si}`]).length;
+        const pct = (doneInLevel / 5) * 100;
+
+        const unitCard = document.createElement("div");
+        unitCard.className = "bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm";
+        unitCard.innerHTML = `
+          <div class="${theme.bg} text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-black uppercase opacity-90">Nivel ${li + 1} de 50</div>
+              <div class="font-black text-lg">${lvl.title}</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="w-24 h-2.5 bg-white/30 rounded-full overflow-hidden">
+                <div class="h-full bg-white rounded-full transition-all" style="width:${pct}%"></div>
+              </div>
+              <span class="text-xs font-black bg-white/20 px-2.5 py-1 rounded-full">${doneInLevel}/5</span>
+            </div>
+          </div>
+        `;
+
+        // Serpentine Duolingo-style path of 5 circular/pill nodes
+        const pathWrap = document.createElement("div");
+        pathWrap.className = "p-5 flex flex-wrap items-center justify-around gap-3 bg-gradient-to-b from-white to-slate-50";
+        const offsets = ["translate-y-0", "-translate-y-2", "translate-y-2", "-translate-y-2", "translate-y-0"];
+
+        lvl.subs.forEach((sub, si) => {
+          const isDone = Boolean(state.done[`${li}-${si}`]);
+          const btn = document.createElement("button");
+          btn.title = `${sub.name}`;
+          btn.className = `path-node ${offsets[si]} flex flex-col items-center gap-1.5 w-24 focus:outline-none`;
+          btn.innerHTML = `
+            <div class="w-14 h-14 rounded-full flex items-center justify-center font-black text-lg border-b-4 shadow-sm ${
+              isDone
+                ? "bg-[#ffc800] border-[#e5a900] text-white"
+                : `${theme.light} ${theme.border} text-slate-800 border-2`
+            }">
+              ${isDone ? "⭐" : si + 1}
+            </div>
+            <span class="text-[11px] font-extrabold text-slate-600 text-center leading-tight line-clamp-2">${sub.name}</span>
+          `;
+          btn.onclick = () => openLesson(li, si);
+          pathWrap.appendChild(btn);
+        });
+
+        unitCard.appendChild(pathWrap);
+        grid.appendChild(unitCard);
+      });
+    }
+
+    function renderLevels() {
+      const grid = document.getElementById("levelsGrid");
+      grid.innerHTML = "";
+      LEVELS.forEach((lvl, li) => {
+        const doneInLevel = lvl.subs.filter((_, si) => state.done[`${li}-${si}`]).length;
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col gap-3";
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-black text-slate-900 text-base">${li + 1}. ${lvl.title}</div>
+            <span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${
+              doneInLevel === 5 ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-500"
+            }">${doneInLevel}/5</span>
+          </div>
+        `;
+        const row = document.createElement("div");
+        row.className = "grid grid-cols-5 gap-1.5";
+        lvl.subs.forEach((sub, si) => {
+          const isDone = Boolean(state.done[`${li}-${si}`]);
+          const btn = document.createElement("button");
+          btn.title = sub.name;
+          btn.className = `sub-pill rounded-xl py-2 px-1 text-xs font-black border-2 flex flex-col items-center justify-center leading-tight ${
+            isDone
+              ? "bg-emerald-50 border-[#58cc02] text-[#46a302]"
+              : "bg-slate-50 border-slate-200 text-slate-700 hover:border-[#1cb0f6] hover:bg-sky-50"
+          }`;
+          btn.innerHTML = `<span>${isDone ? "⭐" : si + 1}</span>`;
+          btn.onclick = () => openLesson(li, si);
+          row.appendChild(btn);
+        });
+        card.appendChild(row);
+        grid.appendChild(card);
+      });
+    }
+
+    // ==================== LESSON MODAL ====================
+    function openLesson(li, si) {
+      if (state.hearts <= 0) {
+        showToast("Sin corazones ❤️ — usa el botón Recargar.");
+        return;
+      }
+      const lvl = LEVELS[li];
+      const sub = lvl.subs[si];
+      activeLesson = { li, si, lvl, sub };
+      selectedOpt = null;
+
+      document.getElementById("lessonBadge").textContent = `Nivel ${li + 1} • Subnivel ${si + 1}/5`;
+      document.getElementById("lessonTitle").textContent = `${lvl.title} — ${sub.name}`;
+      document.getElementById("lessonQuestion").textContent = sub.q;
+      document.getElementById("codeInput").value = "";
+      document.getElementById("hintBox").classList.add("hidden");
+      document.getElementById("feedback").textContent = "";
+
+      const optsBox = document.getElementById("optionsBox");
+      optsBox.innerHTML = "";
+      sub.opts.forEach((opt, idx) => {
+        const b = document.createElement("button");
+        b.className = "w-full text-left p-3 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 font-semibold text-sm text-slate-700 transition";
+        b.textContent = opt;
+        b.onclick = () => {
+          selectedOpt = idx;
+          [...optsBox.children].forEach((child, ci) => {
+            child.className = ci === idx
+              ? "w-full text-left p-3 rounded-xl border-2 border-[#1cb0f6] bg-sky-50 font-bold text-sm text-[#1899d6] transition"
+              : "w-full text-left p-3 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 font-semibold text-sm text-slate-700 transition";
+          });
+        };
+        optsBox.appendChild(b);
+      });
+
+      document.getElementById("lessonModal").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("lessonModal").classList.add("hidden");
+      activeLesson = null;
+    }
+
+    function normalize(str) {
+      return String(str).toLowerCase().replace(/\s+/g, "").trim();
+    }
+
+    function checkAnswer() {
+      if (!activeLesson) return;
+      const { li, si, sub } = activeLesson;
+      const fb = document.getElementById("feedback");
+      const codeVal = document.getElementById("codeInput").value;
+
+      if (selectedOpt === null) {
+        fb.className = "text-sm font-extrabold text-amber-600";
+        fb.textContent = "Primero selecciona una opción en la pregunta conceptual.";
+        return;
+      }
+
+      const quizOk = selectedOpt === sub.ans;
+      const codeNorm = normalize(codeVal);
+      const expNorm = normalize(sub.code);
+      const codeOk = codeNorm === expNorm || (codeNorm.length >= Math.max(3, expNorm.length * 0.75) && expNorm.includes(codeNorm));
+
+      if (quizOk && codeOk) {
+        const key = `${li}-${si}`;
+        const firstTime = !state.done[key];
+        state.done[key] = true;
+        state.xp += firstTime ? 20 : 5;
+        state.gems += firstTime ? 15 : 5;
+        saveState();
+        renderStats();
+        renderLevels();
+        launchConfetti();
+        fb.className = "text-sm font-extrabold text-[#46a302]";
+        fb.textContent = firstTime ? "¡Excelente! +20 XP y +15 💎" : "¡Práctica completada! +5 XP y +5 💎";
+        setTimeout(closeModal, 900);
+      } else {
+        state.hearts = Math.max(0, state.hearts - 1);
+        saveState();
+        renderStats();
+        const modalCard = document.querySelector("#lessonModal > div");
+        modalCard.classList.add("shake");
+        setTimeout(() => modalCard.classList.remove("shake"), 350);
+        fb.className = "text-sm font-extrabold text-[#ea2b2b]";
+        fb.textContent = !quizOk
+          ? "La opción seleccionada no es correcta. (-1 ❤️)"
+          : "Revisa tu código o usa «Ver pista». (-1 ❤️)";
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(window._t);
+      window._t = setTimeout(() => t.classList.add("hidden"), 2300);
+    }
+
+    function launchConfetti() {
+      const cols = ["#58cc02", "#1cb0f6", "#ffc800", "#ff9600", "#ce82ff", "#ff4b4b"];
+      for (let i = 0; i < 24; i++) {
+        const el = document.createElement("div");
+        el.className = "confetti";
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.width = (Math.random() * 7 + 5) + "px";
+        el.style.height = (Math.random() * 7 + 5) + "px";
+        el.style.background = cols[i % cols.length];
+        el.style.borderRadius = i % 2 === 0 ? "50%" : "2px";
+        el.style.animationDuration = (Math.random() * 1 + 1.1) + "s";
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2200);
+      }
+    }
+
+    // ==================== EVENTS ====================
+    document.querySelectorAll(".nav-tab").forEach(btn => {
+      btn.onclick = () => switchView(btn.dataset.tab);
+    });
+    document.querySelectorAll(".shop-cat-btn").forEach(btn => {
+      btn.onclick = () => {
+        activeShopCat = btn.dataset.cat;
+        document.querySelectorAll(".shop-cat-btn").forEach(b => {
+          b.className = b === btn
+            ? "shop-cat-btn btn-3d btn-blue rounded-xl px-4 py-2 text-xs font-black"
+            : "shop-cat-btn btn-3d btn-white rounded-xl px-4 py-2 text-xs font-black";
+        });
+        renderShop();
+      };
+    });
+    document.getElementById("btnCloseModal").onclick = closeModal;
+    document.getElementById("btnCheck").onclick = checkAnswer;
+    document.getElementById("btnHint").onclick = () => {
+      if (!activeLesson) return;
+      const box = document.getElementById("hintBox");
+      box.textContent = "💡 " + activeLesson.sub.hint;
+      box.classList.remove("hidden");
+    };
+    document.getElementById("btnStartNow").onclick = () => {
+      switchView("path");
+      for (let li = 0; li < LEVELS.length; li++) {
+        for (let si = 0; si < LEVELS[li].subs.length; si++) {
+          if (!state.done[`${li}-${si}`]) {
+            openLesson(li, si);
+            return;
+          }
+        }
+      }
+      openLesson(0, 0);
+    };
+    document.getElementById("btnRefillHearts").onclick = () => {
+      state.hearts = 5;
+      saveState();
+      renderStats();
+      showToast("¡Vidas recargadas al máximo! ❤️");
+    };
+    document.getElementById("btnReset").onclick = () => {
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      renderStats();
+      renderAvatar();
+      renderShop();
+      renderLevels();
+      showToast("Progreso reiniciado desde el Nivel 1.");
+    };
+
+    // Init
+    renderStats();
+    renderAvatar();
+    renderShop();
+    renderLevels();
+  </script>
+</body>
+</html>
